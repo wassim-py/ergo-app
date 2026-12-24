@@ -1,0 +1,142 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  nameAr       String?
+  role         String   // ENGINEER | DIRECTORATE | FACTORY
+  wilayaCode   String?
+  organization String?
+  cohorts      Cohort[]
+  createdAt    DateTime @default(now())
+}
+
+model Cohort {
+  id             String                  @id @default(cuid())
+  name           String
+  nameAr         String?
+  wilayaCode     String
+  wilayaName     String
+  schoolName     String
+  stage          String                  // PRIMARY | MIDDLE | SECONDARY
+  classroomLabel String
+  academicYear   String                  @default("2026-2027")
+  sittingMinutes Int                     @default(45)
+  createdById    String?
+  createdBy      User?                   @relation(fields: [createdById], references: [id])
+  students       StudentMeasurement[]
+  designs        FurnitureDesign[]
+  surveys        ComfortSurveyResponse[]
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+}
+
+model StudentMeasurement {
+  id                    String   @id @default(cuid())
+  cohortId              String
+  cohort                Cohort   @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  studentCode           String
+  age                   Float
+  sex                   String   // M | F
+  specialNeedsProfile   String   @default("NONE") // NONE | WHEELCHAIR | ADHD | LUMBAR | LOW_VISION
+  captureMethod         String   @default("MANUAL") // MANUAL | EXCEL | CAMERA
+  // Core 8 measurements (cm)
+  stature               Float
+  sittingHeight         Float
+  poplitealHeight       Float
+  buttockPoplitealLen   Float
+  sittingElbowHeight    Float
+  hipBreadthSit         Float
+  thighThickness        Float
+  kneeHeightSit         Float
+  // Extended 10 measurements (cm; kg for weightKg)
+  weightKg              Float?
+  trunkLength           Float?
+  thighLength           Float?
+  lowerLegLength        Float?
+  upperArmLength        Float?
+  forearmLength         Float?
+  shoulderBreadth       Float?
+  elbowToElbowBreadth   Float?
+  sittingShoulderHeight Float?
+  buttockKneeLength     Float?
+  hasOutlierWarning     Boolean  @default(false)
+  outlierNotes          String?
+  createdAt             DateTime @default(now())
+}
+
+model ErgonomicRuleProfile {
+  id          String            @id @default(cuid())
+  name        String
+  standardRef String            @default("ISO 5970 / EN 1729-1")
+  rulesJson   String
+  isDefault   Boolean           @default(false)
+  designs     FurnitureDesign[]
+  createdAt   DateTime          @default(now())
+}
+
+model FurnitureDesign {
+  id                    String                  @id @default(cuid())
+  cohortId              String
+  cohort                Cohort                  @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  ruleProfileId         String?
+  ruleProfile           ErgonomicRuleProfile?   @relation(fields: [ruleProfileId], references: [id])
+  title                 String
+  furnitureType         String                  // CHAIR | TABLE | SET | SINGLE_DESK | DOUBLE_DESK
+  sizingMode            String                  // CUSTOM | SML_3TIER | ADJUSTABLE | EN1729
+  inclusiveVariant      String                  @default("NONE")
+  dimensionsJson        String
+  accommodationRate     Float
+  mismatchBreakdownJson String
+  seatingMapJson        String?
+  certificates          ComplianceCertificate[]
+  chairAssets           ChairAsset[]
+  createdAt             DateTime                @default(now())
+}
+
+model ComplianceCertificate {
+  id              String          @id @default(cuid())
+  certCode        String          @unique
+  designId        String
+  design          FurnitureDesign @relation(fields: [designId], references: [id], onDelete: Cascade)
+  issuedToFactory String
+  standardsJson   String
+  status          String          @default("VALID")
+  issuedAt        DateTime        @default(now())
+}
+
+model ChairAsset {
+  id        String                  @id @default(cuid())
+  assetCode String                  @unique
+  designId  String
+  design    FurnitureDesign         @relation(fields: [designId], references: [id], onDelete: Cascade)
+  sizeLabel String                  // S | M | L | INCLUSIVE
+  colorHex  String
+  rowIndex  Int
+  colIndex  Int
+  surveys   ComfortSurveyResponse[]
+}
+
+model ComfortSurveyResponse {
+  id             String      @id @default(cuid())
+  chairAssetId   String?
+  chairAsset     ChairAsset? @relation(fields: [chairAssetId], references: [id], onDelete: SetNull)
+  cohortId       String
+  cohort         Cohort      @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  respondentType String      // TEACHER | STUDENT
+  backPainScore  Int         // 1 to 5
+  footContactOk  Boolean
+  deskHeightFeel String      // TOO_LOW | COMFORTABLE | TOO_HIGH
+  defectReported Boolean     @default(false)
+  notes          String?
+  createdAt      DateTime    @default(now())
+}

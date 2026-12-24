@@ -1,0 +1,17 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Qawam App Icon">
+  <rect width="48" height="48" rx="12" fill="#1B3BF5" />
+  <circle cx="12.2" cy="11.4" r="3.4" fill="#FF6B42" />
+  <path
+    d="M12.2 19.2 C12.2 24.8, 14.4 29.3, 19.8 29.3 L30.8 29.3 Q34.4 29.3, 34.4 32.9 L34.4 38.2"
+    stroke="#FFFFFF"
+    stroke-width="4.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M22.2 20.1 L37.0 20.1"
+    stroke="#B9C6FF"
+    stroke-width="4.2"
+    stroke-linecap="round"
+  />
+</svg>

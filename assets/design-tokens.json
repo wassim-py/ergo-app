@@ -1,0 +1,123 @@
+{
+  "brand": "Qawam — Precision Cobalt & Signal Vermilion",
+  "version": "1.0.0",
+  "primitive": {
+    "color": {
+      "cobalt": {
+        "50": { "$value": "#EEF1FF", "$type": "color" },
+        "100": { "$value": "#DCE2FF", "$type": "color" },
+        "200": { "$value": "#B9C6FF", "$type": "color" },
+        "300": { "$value": "#8FA3FF", "$type": "color" },
+        "400": { "$value": "#6382FF", "$type": "color" },
+        "500": { "$value": "#1B3BF5", "$type": "color" },
+        "600": { "$value": "#132BC4", "$type": "color" },
+        "700": { "$value": "#0E2096", "$type": "color" },
+        "800": { "$value": "#091568", "$type": "color" },
+        "900": { "$value": "#060D42", "$type": "color" }
+      },
+      "vermilion": {
+        "50": { "$value": "#FFF1EC", "$type": "color" },
+        "100": { "$value": "#FFE0D5", "$type": "color" },
+        "200": { "$value": "#FFC0AA", "$type": "color" },
+        "300": { "$value": "#FF9875", "$type": "color" },
+        "400": { "$value": "#FF6B42", "$type": "color" },
+        "500": { "$value": "#E84C22", "$type": "color" },
+        "600": { "$value": "#C93B14", "$type": "color" },
+        "700": { "$value": "#9E2C0E", "$type": "color" },
+        "800": { "$value": "#75200A", "$type": "color" },
+        "900": { "$value": "#4F1506", "$type": "color" }
+      },
+      "teal": {
+        "50": { "$value": "#ECFDF7", "$type": "color" },
+        "100": { "$value": "#D1FAEC", "$type": "color" },
+        "200": { "$value": "#A4F4DA", "$type": "color" },
+        "300": { "$value": "#6CE7C2", "$type": "color" },
+        "400": { "$value": "#2FD4A4", "$type": "color" },
+        "500": { "$value": "#0E7C5F", "$type": "color" },
+        "600": { "$value": "#095C46", "$type": "color" },
+        "700": { "$value": "#074736", "$type": "color" },
+        "800": { "$value": "#053327", "$type": "color" },
+        "900": { "$value": "#032119", "$type": "color" }
+      },
+      "neutral": {
+        "0": { "$value": "#FFFFFF", "$type": "color" },
+        "50": { "$value": "#F6F7FA", "$type": "color" },
+        "100": { "$value": "#ECEFF5", "$type": "color" },
+        "200": { "$value": "#D8DDE8", "$type": "color" },
+        "400": { "$value": "#8B95AA", "$type": "color" },
+        "500": { "$value": "#5C657A", "$type": "color" },
+        "600": { "$value": "#444C5E", "$type": "color" },
+        "800": { "$value": "#1A2030", "$type": "color" },
+        "900": { "$value": "#121622", "$type": "color" },
+        "950": { "$value": "#0A0D14", "$type": "color" }
+      },
+      "timber": {
+        "400": { "$value": "#D69963", "$type": "color" },
+        "500": { "$value": "#9A5D2A", "$type": "color" }
+      },
+      "amber": {
+        "400": { "$value": "#F59E0B", "$type": "color" },
+        "600": { "$value": "#B45309", "$type": "color" }
+      },
+      "crimson": {
+        "400": { "$value": "#F87171", "$type": "color" },
+        "600": { "$value": "#B91C1C", "$type": "color" }
+      }
+    },
+    "typography": {
+      "font-display": { "$value": "'Space Grotesk', 'IBM Plex Sans Arabic', system-ui, sans-serif", "$type": "fontFamily" },
+      "font-sans": { "$value": "'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif", "$type": "fontFamily" },
+      "font-arabic": { "$value": "'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif", "$type": "fontFamily" },
+      "font-mono": { "$value": "'JetBrains Mono', ui-monospace, monospace", "$type": "fontFamily" }
+    },
+    "radius": {
+      "sm": { "$value": "6px", "$type": "dimension" },
+      "md": { "$value": "10px", "$type": "dimension" },
+      "lg": { "$value": "14px", "$type": "dimension" },
+      "xl": { "$value": "18px", "$type": "dimension" },
+      "full": { "$value": "9999px", "$type": "dimension" }
+    },
+    "spacing": {
+      "xs": { "$value": "4px", "$type": "dimension" },
+      "sm": { "$value": "8px", "$type": "dimension" },
+      "md": { "$value": "16px", "$type": "dimension" },
+      "lg": { "$value": "24px", "$type": "dimension" },
+      "xl": { "$value": "32px", "$type": "dimension" },
+      "2xl": { "$value": "48px", "$type": "dimension" }
+    }
+  },
+  "semantic": {
+    "color": {
+      "primary": { "$value": "{primitive.color.cobalt.500}", "$type": "color" },
+      "primary-hover": { "$value": "{primitive.color.cobalt.600}", "$type": "color" },
+      "primary-light": { "$value": "{primitive.color.cobalt.400}", "$type": "color" },
+      "secondary": { "$value": "{primitive.color.teal.500}", "$type": "color" },
+      "secondary-light": { "$value": "{primitive.color.teal.400}", "$type": "color" },
+      "accent": { "$value": "{primitive.color.vermilion.600}", "$type": "color" },
+      "accent-graphic": { "$value": "{primitive.color.vermilion.500}", "$type": "color" },
+      "accent-light": { "$value": "{primitive.color.vermilion.400}", "$type": "color" },
+      "canvas": { "$value": "{primitive.color.neutral.50}", "$type": "color" },
+      "surface": { "$value": "{primitive.color.neutral.0}", "$type": "color" },
+      "subtle": { "$value": "{primitive.color.neutral.100}", "$type": "color" },
+      "ink-primary": { "$value": "{primitive.color.neutral.950}", "$type": "color" },
+      "ink-secondary": { "$value": "{primitive.color.neutral.600}", "$type": "color" },
+      "ink-muted": { "$value": "{primitive.color.neutral.500}", "$type": "color" },
+      "success": { "$value": "{primitive.color.teal.500}", "$type": "color" },
+      "warning": { "$value": "{primitive.color.amber.600}", "$type": "color" },
+      "danger": { "$value": "{primitive.color.crimson.600}", "$type": "color" },
+      "info": { "$value": "{primitive.color.cobalt.500}", "$type": "color" }
+    }
+  },
+  "component": {
+    "button": {
+      "primary-bg": { "$value": "{semantic.color.primary}", "$type": "color" },
+      "primary-bg-hover": { "$value": "{semantic.color.primary-hover}", "$type": "color" },
+      "primary-text": { "$value": "{primitive.color.neutral.0}", "$type": "color" },
+      "radius": { "$value": "{primitive.radius.md}", "$type": "dimension" }
+    },
+    "card": {
+      "bg": { "$value": "{semantic.color.surface}", "$type": "color" },
+      "radius": { "$value": "{primitive.radius.lg}", "$type": "dimension" }
+    }
+  }
+}

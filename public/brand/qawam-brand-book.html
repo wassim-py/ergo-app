@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qawam (قِوام) — Brand Identity Book v1.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --cobalt: #1B3BF5;
+      --cobalt-dark: #132BC4;
+      --cobalt-light: #6382FF;
+      --cobalt-soft: #EEF1FF;
+      --vermilion: #C93B14;
+      --vermilion-graphic: #E84C22;
+      --vermilion-light: #FF6B42;
+      --vermilion-soft: #FFF1EC;
+      --teal: #0E7C5F;
+      --teal-light: #2FD4A4;
+      --teal-soft: #ECFDF7;
+      --timber: #9A5D2A;
+      --canvas: #F6F7FA;
+      --surface: #FFFFFF;
+      --subtle: #ECEFF5;
+      --obsidian: #0A0D14;
+      --obsidian-surface: #121622;
+      --obsidian-subtle: #1A2030;
+      --ink: #0D111D;
+      --ink-secondary: #444C5E;
+      --ink-muted: #5C657A;
+      --hairline: rgba(13, 17, 29, 0.11);
+      --hairline-dark: rgba(242, 245, 250, 0.12);
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      background: #E2E6EF;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', 'IBM Plex Sans Arabic', sans-serif;
+    }
+
+    .font-ar {
+      font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      letter-spacing: 0 !important;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* A4 Landscape Exact Spread (297mm x 210mm) */
+    .page {
+      width: 297mm;
+      height: 210mm;
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+      display: flex;
+      flex-direction: column;
+      margin: 12px auto;
+      box-shadow: 0 18px 48px rgba(10, 13, 20, 0.14);
+    }
+
+    @media print {
+      body { background: #FFFFFF; }
+      .page {
+        margin: 0;
+        box-shadow: none;
+      }
+      .page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+
+    /* Running Header & Footer */
+    .page-header {
+      height: 15mm;
+      padding: 0 14mm;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9pt;
+      flex-shrink: 0;
+    }
+
+    .page-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--vermilion-graphic);
+      display: inline-block;
+    }
+
+    .page-body {
+      flex: 1;
+      padding: 10mm 14mm 9mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .page-footer {
+      height: 10mm;
+      padding: 0 14mm;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 8pt;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .section-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8pt;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22pt;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .section-lead {
+      font-size: 9.5pt;
+      color: var(--ink-secondary);
+      line-height: 1.48;
+      margin-top: 4px;
+      max-width: 195mm;
+    }
+
+    /* ================= PAGE 1: COVER ================= */
+    .cover {
+      background: var(--obsidian);
+      color: #F2F5FA;
+      display: grid;
+      grid-template-columns: 1.32fr 0.88fr;
+    }
+
+    .cover-left {
+      padding: 16mm 14mm 14mm 16mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-image:
+        linear-gradient(to right, rgba(99, 130, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(99, 130, 255, 0.07) 1px, transparent 1px);
+      background-size: 14mm 14mm;
+      position: relative;
+    }
+
+    .cover-right {
+      background: var(--cobalt);
+      padding: 16mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 12mm 12mm;
+      pointer-events: none;
+    }
+
+    .cover-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(99, 130, 255, 0.14);
+      border: 1px solid rgba(99, 130, 255, 0.30);
+      font-size: 8.5pt;
+      color: #B9C6FF;
+      width: fit-content;
+    }
+
+    .cover-wordmark {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-top: 14mm;
+    }
+
+    .cover-wordmark-en {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 56pt;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: #FFFFFF;
+    }
+
+    .cover-wordmark-ar {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      font-size: 46pt;
+      font-weight: 700;
+      line-height: 1;
+      color: #DCE2FF;
+    }
+
+    .cover-tagline-en {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16pt;
+      font-weight: 500;
+      color: #B4BDCE;
+      margin-top: 6mm;
+      line-height: 1.3;
+    }
+
+    .cover-tagline-ar {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      font-size: 14pt;
+      font-weight: 500;
+      color: #8FA3FF;
+      margin-top: 3mm;
+      direction: rtl;
+      text-align: left;
+    }
+
+    .cover-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 0.85fr;
+      gap: 6mm;
+      padding-top: 7mm;
+      border-top: 1px solid var(--hairline-dark);
+    }
+
+    code.inline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92em;
+      background: rgba(27, 59, 245, 0.07);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    .cover-meta-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7pt;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8B95AA;
+      margin-bottom: 3px;
+    }
+
+    .cover-meta-val {
+      font-size: 9pt;
+      font-weight: 600;
+      color: #F2F5FA;
+    }
+
+    /* Utility Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; }
+
+    .card {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 5mm;
+    }
+
+    .card-white {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 5mm;
+    }
+
+    .card-dark {
+      background: var(--obsidian);
+      border: 1px solid var(--hairline-dark);
+      border-radius: 10px;
+      padding: 5mm;
+      color: #F2F5FA;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      font-weight: 600;
+    }
+
+    table.spec {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.5pt;
+    }
+
+    table.spec th {
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      padding: 6px 8px;
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    table.spec td {
+      padding: 6.5px 8px;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: top;
+      line-height: 1.38;
+    }
+
+    /* Color Swatches */
+    .swatch-card {
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .swatch-top {
+      height: 28mm;
+      padding: 3.5mm 4mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #FFFFFF;
+    }
+
+    .swatch-body {
+      padding: 3.5mm 4mm;
+      font-size: 8pt;
+      line-height: 1.42;
+    }
+
+    /* Construction Grid Box */
+    .logo-grid-box {
+      background-color: var(--canvas);
+      background-image:
+        linear-gradient(to right, rgba(27, 59, 245, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(27, 59, 245, 0.09) 1px, transparent 1px);
+      background-size: 8mm 8mm;
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .mockup-frame {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      background: var(--canvas);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mockup-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ====================================================================== -->
+  <!-- PAGE 01: COVER                                                         -->
+  <!-- ====================================================================== -->
+  <section class="page cover">
+    <div class="cover-left">
+      <div class="cover-pill font-mono">
+        <span class="dot"></span>
+        <span>BRAND IDENTITY BOOK · VERSION 1.0</span>
+      </div>
+
+      <div>
+        <div class="cover-wordmark">
+          <span class="cover-wordmark-en">Qawam</span>
+          <span style="width:10px;height:10px;border-radius:50%;background:#E84C22;display:inline-block;margin-bottom:8px;"></span>
+          <span class="cover-wordmark-ar font-ar">قِوام</span>
+        </div>
+        <div class="cover-tagline-en">Precision ergonomics for every growing body.</div>
+        <div class="cover-tagline-ar">هندسة القوام المدرسي بدقة المليمتر.</div>
+        <p style="margin-top:8mm;font-size:9.5pt;color:#9CA6BA;max-width:130mm;line-height:1.58;">
+          Commercial bilingual visual identity, pure abstract emblem geometry, Precision Cobalt &amp; Signal Vermilion color architecture, typography standards, and production mockups for the Qawam Anthropometric School Furniture &amp; 3D CAD Platform.
+        </p>
+      </div>
+
+      <div class="cover-meta-grid">
+        <div>
+          <div class="cover-meta-label">Brand Code</div>
+          <div class="cover-meta-val font-mono">QAWAM · qawam.io</div>
+        </div>
+        <div>
+          <div class="cover-meta-label">Standards Scope</div>
+          <div class="cover-meta-val font-mono">ISO 5970 · EN 1729 · ADA</div>
+        </div>
+        <div>
+          <div class="cover-meta-label">Edition</div>
+          <div class="cover-meta-val font-mono">2026 · EN / AR</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-right">
+      <div style="display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;color:#DCE2FF;font-size:8pt;" class="font-mono">
+        <span>PURE ABSTRACT SYMBOL</span>
+        <span>GRID 48×48</span>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:center;position:relative;z-index:2;flex:1;">
+        <svg width="210" height="210" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="12" fill="rgba(10,13,20,0.22)" stroke="rgba(255,255,255,0.28)" stroke-width="0.75" />
+          <circle cx="12.2" cy="11.4" r="3.4" fill="#FF6B42" />
+          <path d="M12.2 19.2 C12.2 24.8, 14.4 29.3, 19.8 29.3 L30.8 29.3 Q34.4 29.3, 34.4 32.9 L34.4 38.2" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M22.2 20.1 L37.0 20.1" stroke="#B9C6FF" stroke-width="4.2" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div style="position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;color:#EEF1FF;">
+        <div>
+          <div class="font-mono" style="font-size:7.5pt;opacity:0.8;">PRIMARY SIGNATURE</div>
+          <div class="font-display" style="font-size:12pt;font-weight:700;">Precision Cobalt &amp; Signal Vermilion</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <span style="width:14px;height:14px;border-radius:4px;background:#FFFFFF;border:1px solid rgba(0,0,0,0.1);"></span>
+          <span style="width:14px;height:14px;border-radius:4px;background:#FF6B42;"></span>
+          <span style="width:14px;height:14px;border-radius:4px;background:#2FD4A4;"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- PAGE 02: BRAND STRATEGY & MESSAGING                                    -->
+  <!-- ====================================================================== -->
+  <section class="page">
+    <header class="page-header">
+      <div class="page-header-left">
+        <svg width="20" height="20" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#1B3BF5"/><circle cx="12.2" cy="11.4" r="3.4" fill="#FF6B42"/><path d="M12.2 19.2 C12.2 24.8, 14.4 29.3, 19.8 29.3 L30.8 29.3 Q34.4 29.3, 34.4 32.9 L34.4 38.2" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.2 20.1 L37.0 20.1" stroke="#B9C6FF" stroke-width="4.2" stroke-linecap="round"/></svg>
+        <span class="font-display">Qawam</span><span class="dot"></span><span class="font-ar">قِوام</span>
+      </div>
+      <div class="font-mono" style="color:var(--ink-muted);">02 / STRATEGY &amp; POSITIONING</div>
+    </header>
+
+    <div class="page-body">
+      <div>
+        <div class="section-kicker"><span class="dot"></span> 01 · BRAND FOUNDATION</div>
+        <h2 class="section-title">Meaning, Positioning &amp; Audience Architecture</h2>
+        <p class="section-lead">
+          Rooted in Arabic precision and engineered for global commercial SaaS scale across Algeria, MENA, and international education equipment markets.
+        </p>
+      </div>
+
+      <div class="grid-2" style="flex:1;margin-top:6mm;align-items:stretch;">
+        <!-- Left column -->
+        <div style="display:flex;flex-direction:column;gap:4.5mm;">
+          <div class="card" style="background:var(--obsidian);color:#F2F5FA;border:none;">
+            <div class="font-mono" style="font-size:7.5pt;color:#8FA3FF;margin-bottom:4px;">ETYMOLOGY &amp; NAME ORIGIN</div>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;">
+              <span class="font-display" style="font-size:20pt;font-weight:700;color:#FFFFFF;">Qawam</span>
+              <span class="font-ar" style="font-size:20pt;font-weight:700;color:#FF6B42;">قِوام</span>
+            </div>
+            <p style="font-size:8.8pt;color:#B4BDCE;line-height:1.52;">
+              In Arabic, <strong style="color:#FFFFFF;">Qiwām / Qawām (قِوام)</strong> means <em>upright posture, healthy physical stature, balanced proportion, and structural soundness</em>. Five crisp letters, effortlessly pronounceable across English, Arabic, and French—linking student spinal health directly to precision structural CAD.
+            </p>
+          </div>
+
+          <div class="grid-2" style="gap:4.5mm;">
+            <div class="card-white">
+              <div class="font-mono" style="font-size:7.5pt;color:var(--cobalt);font-weight:600;margin-bottom:4px;">MISSION</div>
+              <p style="font-size:8.4pt;color:var(--ink-secondary);line-height:1.48;">
+                Translate real student anthropometry into verified 3D parametric furniture and factory-ready CAD specs so schools and factories eliminate posture mismatch at scale.
+              </p>
+            </div>
+            <div class="card-white">
+              <div class="font-mono" style="font-size:7.5pt;color:var(--teal);font-weight:600;margin-bottom:4px;">VISION</div>
+              <p style="font-size:8.4pt;color:var(--ink-secondary);line-height:1.48;">
+                A world where every classroom chair and desk is engineered to the millimeter of the growing students who sit in it.
+              </p>
+            </div>
+          </div>
+
+          <div class="card" style="background:var(--cobalt-soft);border-color:rgba(27,59,245,0.2);">
+            <div class="font-mono" style="font-size:7.5pt;color:var(--cobalt);font-weight:600;margin-bottom:4px;">10-SECOND BILINGUAL ELEVATOR PITCH</div>
+            <p style="font-size:8.6pt;color:var(--ink);font-weight:500;line-height:1.45;">
+              “Qawam turns student body measurements into ISO-compliant 3D school furniture, AutoCAD blueprints, and verifiable QR certificates in minutes.”
+            </p>
+            <p class="font-ar" style="font-size:8.8pt;color:var(--cobalt-dark);font-weight:600;line-height:1.55;margin-top:5px;">
+              «قِوام تحوّل القياسات الأنثروبومترية للتلاميذ إلى أثاث مدرسي ثلاثي الأبعاد مطابق لمعايير ISO ومخططات AutoCAD وشهادات QR موثّقة خلال دقائق.»
+            </p>
+          </div>
+        </div>
+
+        <!-- Right column: Audience Messaging Matrix -->
+        <div class="card-white" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="font-mono" style="font-size:7.5pt;color:var(--vermilion);font-weight:600;margin-bottom:6px;">THREE-STAKEHOLDER VALUE ARCHITECTURE</div>
+            <table class="spec">
+              <thead>
+                <tr>
+                  <th style="width:23%;">Persona</th>
+                  <th style="width:41%;">Key Message (EN)</th>
+                  <th style="width:36%;text-align:right;">الرسالة الأساسية (AR)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong style="color:var(--cobalt);">Ergonomic Engineer</strong><br />
+                    <span class="font-mono" style="font-size:7pt;color:var(--ink-muted);">Studio &amp; Lab</span>
+                  </td>
+                  <td>Engineer ISO 5970 &amp; EN 1729 furniture with 12 live rules, 3D X-ray spinal checks, and 1-click <code class="inline">.dxf</code> output.</td>
+                  <td class="font-ar" style="text-align:right;font-size:8.2pt;">صمّم أثاثاً مطابقاً لـ ISO 5970 و EN 1729 مع محاكاة 3D للعمود الفقري وتصدير DXF فوري.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong style="color:var(--teal);">Education Directorate</strong><br />
+                    <span class="font-mono" style="font-size:7pt;color:var(--ink-muted);">58-Wilaya Portal</span>
+                  </td>
+                  <td>Visualize classroom compliance nationwide, prove 5-year DZD procurement ROI, and track 90-day comfort feedback.</td>
+                  <td class="font-ar" style="text-align:right;font-size:8.2pt;">تابع مطابقة 58 ولاية وأثبت العائد الصحي والمالي لـ 5 سنوات قبل إطلاق المناقصات.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong style="color:var(--vermilion);">Furniture Factory</strong><br />
+                    <span class="font-mono" style="font-size:7pt;color:var(--ink-muted);">Production &amp; Certs</span>
+                  </td>
+                  <td>Manufacture from exact 1:1 mm AutoCAD cut-lists and issue scannable QR compliance certificates per batch.</td>
+                  <td class="font-ar" style="text-align:right;font-size:8.2pt;">صنّع وفق مخططات DXF بدقة المليمتر وأصدر شهادات مطابقة رقمية قابلة للتحقق عبر QR.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3.5mm;margin-top:5mm;padding-top:4mm;border-top:1px solid var(--hairline);">
+            <div>
+              <div class="font-mono" style="font-size:13pt;font-weight:700;color:var(--cobalt);">12</div>
+              <div style="font-size:7.5pt;color:var(--ink-muted);">ISO/EN Parametric Rules</div>
+            </div>
+            <div>
+              <div class="font-mono" style="font-size:13pt;font-weight:700;color:var(--teal);">58</div>
+              <div style="font-size:7.5pt;color:var(--ink-muted);">Wilaya Telemetry Nodes</div>
+            </div>
+            <div>
+              <div class="font-mono" style="font-size:13pt;font-weight:700;color:var(--vermilion);">1:1 mm</div>
+              <div style="font-size:7.5pt;color:var(--ink-muted);">5-Layer AutoCAD DXF</div>
+            </div>
+            <div>
+              <div class="font-mono" style="font-size:13pt;font-weight:700;color:var(--ink);">EN · AR</div>
+              <div style="font-size:7.5pt;color:var(--ink-muted);">Native LTR / RTL System</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer font-mono">
+      <span>Qawam (قِوام) Brand Guidelines v1.0</span>
+      <span>Page 02 / 08</span>
+    </footer>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- PAGE 03: LOGO SYSTEM & GEOMETRY                                        -->
+  <!-- ====================================================================== -->
+  <section class="page">
+    <header class="page-header">
+      <div class="page-header-left">
+        <svg width="20" height="20" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#1B3BF5"/><circle cx="12.2" cy="11.4" r="3.4" fill="#FF6B42"/><path d="M12.2 19.2 C12.2 24.8, 14.4 29.3, 19.8 29.3 L30.8 29.3 Q34.4 29.3, 34.4 32.9 L34.4 38.2" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.2 20.1 L37.0 20.1" stroke="#B9C6FF" stroke-width="4.2" stroke-linecap="round"/></svg>
+        <span class="font-display">Qawam</span><span class="dot"></span><span class="font-ar">قِوام</span>
+      </div>
+      <div class="font-mono" style="color:var(--ink-muted);">03 / SYMBOL &amp; LOGO SYSTEM</div>
+    </header>
+
+    <div class="page-body">
+      <div>
+        <div class="section-kicker"><span class="dot"></span> 02 · PURE ABSTRACT SYMBOL</div>
+        <h2 class="section-title">Geometric Construction, Lockups &amp; Usage Rules</h2>
+        <p class="section-lead">
+          Containing zero Latin or Arabic letterforms, the Qawam symbol stays optically balanced in both LTR English and RTL Arabic lockups—reproducible from a 16px favicon to laser-etched aluminum chair plates.
+        </p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:0.95fr 1.25fr;gap:7mm;flex:1;margin-top:5mm;">
+        <!-- Left: Construction Grid & Anatomy -->
+        <div style="display:flex;flex-direction:column;gap:4mm;">
+          <div class="logo-grid-box" style="height:68mm;">
+            <span class="font-mono" style="position:absolute;top:8px;left:10px;font-size:7pt;color:var(--cobalt);">VIEWBOX 48×48 · STROKE 4.6u · CLEAR SPACE 0.5×</span>
+            <span class="font-mono" style="position:absolute;bottom:8px;right:10px;font-size:7pt;color:var(--vermilion);">ORIGIN DOT r=3.8u · LUMBAR 100°</span>
+            <div style="border:1px dashed rgba(27,59,245,0.45);padding:9mm;border-radius:8px;background:rgba(255,255,255,0.65);">
+              <svg width="118" height="118" viewBox="0 0 48 48" fill="none">
+                <circle cx="10.8" cy="9.5" r="3.8" fill="#E84C22" />
+                <path d="M10.8 18.2 C10.8 24.5, 13.2 29.6, 19.2 29.6 L31.8 29.6 Q35.8 29.6, 35.8 33.6 L35.8 39.8" stroke="#1B3BF5" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M21.8 19.2 L38.7 19.2" stroke="#0D111D" stroke-width="4.6" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="card-white" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+            <div class="font-mono" style="font-size:7.5pt;color:var(--cobalt);font-weight:600;">ANATOMY OF THREE PRIMITIVES</div>
+            <div style="font-size:8.2pt;color:var(--ink-secondary);line-height:1.45;margin-top:3px;">
+              <div><strong style="color:var(--cobalt);">1. Cantilever Spine Ribbon</strong> — Continuous 100° lumbar arc flowing into seat plane &amp; floor leg.</div>
+              <div style="margin-top:3px;"><strong style="color:var(--ink);">2. Workspace Datum Plane</strong> — Horizontal beam set at ergonomic seat-to-desk differential (DIFF).</div>
+              <div style="margin-top:3px;"><strong style="color:var(--vermilion);">3. Calibration Origin Node</strong> — Signal Vermilion focal landmark signifying anthropometric precision.</div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:5px;padding-top:5px;border-top:1px solid var(--hairline);font-size:7.5pt;" class="font-mono">
+              <span>MIN DIGITAL: <strong>20px</strong></span>
+              <span>MIN PRINT: <strong>8mm</strong></span>
+              <span>CLEAR SPACE: <strong>0.5× H</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Lockup Variants Matrix -->
+        <div style="display:flex;flex-direction:column;gap:4mm;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm;flex:1;">
+            <!-- Bilingual Horizontal Light -->
+            <div class="card-white" style="display:flex;flex-direction:column;justify-content:space-between;">
+              <span class="font-mono" style="font-size:7pt;color:var(--ink-muted);">HORIZONTAL BILINGUAL (PRIMARY)</span>
+              <div style="display:flex;align-items:center;justify-content:center;gap:10px;padding:6mm 0;">
+                <svg width="38" height="38" viewBox="0 0 48 48" fill="none"><circle cx="10.8" cy="9.5" r="3.8" fill="#E84C22"/><path d="M10.8 18.2 C10.8 24.5, 13.2 29.6, 19.2 29.6 L31.8 29.6 Q35.8 29.6, 35.8 33.6 L35.8 39.8" stroke="#1B3BF5" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.8 19.2 L38.7 19.2" stroke="#0D111D" stroke-width="4.6" stroke-linecap="round"/></svg>
+                <span class="font-display" style="font-size:19pt;font-weight:700;letter-spacing:-0.03em;">Qawam</span>
+                <span class="dot"></span>
+                <span class="font-ar" style="font-size:18pt;font-weight:700;">قِوام</span>
+              </div>
+              <span class="font-mono" style="font-size:7pt;color:var(--ink-muted);">qawam-logo-horizontal-bilingual.svg</span>
+            </div>
+
+            <!-- Dark Surface Lockup -->
+            <div class="card-dark" style="display:flex;flex-direction:column;justify-content:space-between;">
+              <span class="font-mono" style="font-size:7pt;color:#8B95AA;">OBSIDIAN DARK SURFACE</span>
+              <div style="display:flex;align-items:center;justify-content:center;gap:10px;padding:6mm 0;">
+                <svg width="38" height="38" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#1B3BF5"/><circle cx="12.2" cy="11.4" r="3.4" fill="#FF6B42"/><path d="M12.2 19.2 C12.2 24.8, 14.4 29.3, 19.8 29.3 L30.8 29.3 Q34.4 29.3, 34.4 32.9 L34.4 38.2" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.2 20.1 L37.0 20.1" stroke="#B9C6FF" stroke-width="4.2" stroke-linecap="round"/></svg>
+                <span class="font-display" style="font-size:19pt;font-weight:700;letter-spacing:-0.03em;color:#FFFFFF;">Qawam</span>
+                <span style="width:6px;height:6px;border-radius:50%;background:#FF6B42;display:inline-block;"></span>
+                <span class="font-ar" style="font-size:18pt;font-weight:700;color:#F2F5FA;">قِوام</span>
+              </div>
+              <span class="font-mono" style="font-size:7pt;color:#8B95AA;">qawam-app-icon.svg + wordmark</span>
+            </div>
+
+            <!-- App Icon & Monochrome Tiles -->
+            <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+              <span class="font-mono" style="font-size:7pt;color:var(--ink-muted);">APP ICON · MONO DARK · MONO LIGHT</span>
+              <div style="display:flex;align-items:center;justify-content:space-around;padding:4mm 0;">
+                <svg width="46" height="46" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#1B3BF5"/><circle cx="12.2" cy="11.4" r="3.4" fill="#FF6B42"/><path d="M12.2 19.2 C12.2 24.8, 14.4 29.3, 19.8 29.3 L30.8 29.3 Q34.4 29.3, 34.4 32.9 L34.4 38.2" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.2 20.1 L37.0 20.1" stroke="#B9C6FF" stroke-width="4.2" stroke-linecap="round"/></svg>
+                <div style="width:46px;height:46px;border-radius:12px;background:#FFFFFF;border:1px solid var(--hairline);display:flex;align-items:center;justify-content:center;">
+                  <svg width="32" height="32" viewBox="0 0 48 48" fill="none"><circle cx="10.8" cy="9.5" r="3.8" fill="#0D111D"/><path d="M10.8 18.2 C10.8 24.5, 13.2 29.6, 19.2 29.6 L31.8 29.6 Q35.8 29.6, 35.8 33.6 L35.8 39.8" stroke="#0D111D" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.8 19.2 L38.7 19.2" stroke="#0D111D" stroke-width="4.6" stroke-linecap="round"/></svg>
+                </div>
+                <div style="width:46px;height:46px;border-radius:12px;background:#0A0D14;display:flex;align-items:center;justify-content:center;">
+                  <svg width="32" height="32" viewBox="0 0 48 48" fill="none"><circle cx="10.8" cy="9.5" r="3.8" fill="#FFFFFF"/><path d="M10.8 18.2 C10.8 24.5, 13.2 29.6, 19.2 29.6 L31.8 29.6 Q35.8 29.6, 35.8 33.6 L35.8 39.8" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.8 19.2 L38.7 19.2" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+              <span class="font-mono" style="font-size:7pt;color:var(--ink-muted);">Favicon · Laser Steel Stamp · Dark Overlay</span>
+            </div>
+
+            <!-- Stacked Lockup -->
+            <div class="card-white" style="display:flex;flex-direction:column;justify-content:space-between;align-items:center;">
+              <span class="font-mono" style="font-size:7pt;color:var(--ink-muted);align-self:flex-start;">STACKED LOCKUP</span>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:1mm 0;">
+                <svg width="42" height="42" viewBox="0 0 48 48" fill="none"><circle cx="10.8" cy="9.5" r="3.8" fill="#E84C22"/><path d="M10.8 18.2 C10.8 24.5, 13.2 29.6, 19.2 29.6 L31.8 29.6 Q35.8 29.6, 35.8 33.6 L35.8 39.8" stroke="#1B3BF5" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.8 19.2 L38.7 19.2" stroke="#0D111D" stroke-width="4.6" stroke-linecap="round"/></svg>
+                <div class="font-display" style="font-size:15pt;font-weight:700;letter-spacing:-0.03em;line-height:1;">Qawam</div>
+                <div class="font-ar" style="font-size:10pt;font-weight:600;color:var(--ink-muted);">قِوام · ISO 5970</div>
+              </div>
+              <span class="font-mono" style="font-size:7pt;color:var(--ink-muted);align-self:flex-start;">qawam-logo-stacked.svg</span>
+            </div>
+          </div>
+
+          <!-- Misuse Don'ts Bar -->
+          <div style="background:var(--vermilion-soft);border:1px solid rgba(201,59,20,0.22);border-radius:8px;padding:3.5mm 4.5mm;font-size:8pt;color:var(--vermilion);">
+            <strong class="font-mono" style="font-size:7.5pt;">LOGO DON'TS:</strong>
+            Never stretch, rotate, or add drop shadows · Never flip the icon horizontally in RTL layouts · Never replace the Signal Vermilion origin dot with off-brand gradients · Never place the color symbol directly over cluttered photos.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer font-mono">
+      <span>Qawam (قِوام) Brand Guidelines v1.0</span>
+      <span>Page 03 / 08</span>
+    </footer>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- PAGE 04: COLOR ARCHITECTURE                                            -->
+  <!-- ====================================================================== -->
+  <section class="page">
+    <header class="page-header">
+      <div class="page-header-left">
+        <svg width="20" height="20" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#1B3BF5"/><circle cx="12.2" cy="11.4" r="3.4" fill="#FF6B42"/><path d="M12.2 19.2 C12.2 24.8, 14.4 29.3, 19.8 29.3 L30.8 29.3 Q34.4 29.3, 34.4 32.9 L34.4 38.2" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.2 20.1 L37.0 20.1" stroke="#B9C6FF" stroke-width="4.2" stroke-linecap="round"/></svg>
+        <span class="font-display">Qawam</span><span class="dot"></span><span class="font-ar">قِوام</span>
+      </div>
+      <div class="font-mono" style="color:var(--ink-muted);">04 / COLOR ARCHITECTURE</div>
+    </header>
+
+    <div class="page-body">
+      <div>
+        <div class="section-kicker"><span class="dot"></span> 03 · PRECISION COBALT &amp; SIGNAL VERMILION</div>
+        <h2 class="section-title">WCAG 2.1 Verified Palette &amp; Dual-Theme Surfaces</h2>
+        <p class="section-lead">
+          Inspired by Swiss metrology instruments and Braun industrial design: high-conviction Precision Cobalt anchors primary SaaS actions and CAD vectors, Signal Vermilion marks posture focus, and Kinetic Fit Teal signals safe ergonomic accommodation.
+        </p>
+      </div>
+
+      <!-- 4 Main Brand Swatches -->
+      <div class="grid-4" style="margin-top:4mm;">
+        <div class="swatch-card">
+          <div class="swatch-top" style="background:#1B3BF5;">
+            <span class="badge" style="background:rgba(255,255,255,0.18);color:#FFF;width:fit-content;">PRIMARY · 6.8:1 AA+</span>
+            <div>
+              <div class="font-display" style="font-size:12pt;font-weight:700;">Precision Cobalt</div>
+              <div class="font-mono" style="font-size:9pt;">#1B3BF5</div>
+            </div>
+          </div>
+          <div class="swatch-body">
+            <div class="font-mono" style="color:var(--ink-muted);">RGB 27, 59, 245 · Dark #6382FF</div>
+            <div style="color:var(--ink-secondary);margin-top:3px;">Primary CTAs, active nav states, CAD dimension vectors, Tier M badges.</div>
+          </div>
+        </div>
+
+        <div class="swatch-card">
+          <div class="swatch-top" style="background:#E84C22;">
+            <span class="badge" style="background:rgba(255,255,255,0.22);color:#FFF;width:fit-content;">SIGNAL · 5.5:1 AA+</span>
+            <div>
+              <div class="font-display" style="font-size:12pt;font-weight:700;">Signal Vermilion</div>
+              <div class="font-mono" style="font-size:9pt;">#E84C22 / #C93B14</div>
+            </div>
+          </div>
+          <div class="swatch-body">
+            <div class="font-mono" style="color:var(--ink-muted);">Text #C93B14 · Dark #FF6B42</div>
+            <div style="color:var(--ink-secondary);margin-top:3px;">Logo origin dot, X-ray posture focal cues, Tier L coding, active indicators.</div>
+          </div>
+        </div>
+
+        <div class="swatch-card">
+          <div class="swatch-top" style="background:#0E7C5F;">
+            <span class="badge" style="background:rgba(255,255,255,0.18);color:#FFF;width:fit-content;">FIT / ERGO · 5.2:1 AA+</span>
+            <div>
+              <div class="font-display" style="font-size:12pt;font-weight:700;">Kinetic Fit Teal</div>
+              <div class="font-mono" style="font-size:9pt;">#0E7C5F</div>
+            </div>
+          </div>
+          <div class="swatch-body">
+            <div class="font-mono" style="color:var(--ink-muted);">RGB 14, 124, 95 · Dark #2FD4A4</div>
+            <div style="color:var(--ink-secondary);margin-top:3px;">Accommodation fit (&ge;90%), valid QR certificates, Tier S badges, safe clearances.</div>
+          </div>
+        </div>
+
+        <div class="swatch-card">
+          <div class="swatch-top" style="background:#9A5D2A;">
+            <span class="badge" style="background:rgba(255,255,255,0.18);color:#FFF;width:fit-content;">MATERIAL ACCENT</span>
+            <div>
+              <div class="font-display" style="font-size:12pt;font-weight:700;">Studio Timber</div>
+              <div class="font-mono" style="font-size:9pt;">#9A5D2A</div>
+            </div>
+          </div>
+          <div class="swatch-body">
+            <div class="font-mono" style="color:var(--ink-muted);">RGB 154, 93, 42 · Dark #D69963</div>
+            <div style="color:var(--ink-secondary);margin-top:3px;">Blonde oak &amp; beech material profiles, DXF timber layer, factory references.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual Theme Surfaces & Tier System -->
+      <div class="grid-2" style="margin-top:5mm;gap:6mm;">
+        <!-- Light Mode Strip -->
+        <div class="card" style="background:#F6F7FA;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4mm;">
+            <span class="font-display" style="font-weight:700;font-size:10.5pt;">Alabaster Light Mode</span>
+            <span class="font-mono" style="font-size:7.5pt;color:var(--ink-muted);">[data-theme="light"]</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;">
+            <div style="background:#F6F7FA;border:1px solid var(--hairline);border-radius:6px;padding:3mm;">
+              <div class="font-mono" style="font-size:7.5pt;font-weight:700;">#F6F7FA</div>
+              <div style="font-size:7pt;color:var(--ink-muted);">Canvas</div>
+            </div>
+            <div style="background:#FFFFFF;border:1px solid var(--hairline);border-radius:6px;padding:3mm;">
+              <div class="font-mono" style="font-size:7.5pt;font-weight:700;">#FFFFFF</div>
+              <div style="font-size:7pt;color:var(--ink-muted);">Surface</div>
+            </div>
+            <div style="background:#ECEFF5;border:1px solid var(--hairline);border-radius:6px;padding:3mm;">
+              <div class="font-mono" style="font-size:7.5pt;font-weight:700;">#ECEFF5</div>
+              <div style="font-size:7pt;color:var(--ink-muted);">Subtle</div>
+            </div>
+            <div style="background:#0D111D;color:#FFFFFF;border-radius:6px;padding:3mm;">
+              <div class="font-mono" style="font-size:7.5pt;font-weight:700;">#0D111D</div>
+              <div style="font-size:7pt;color:#B4BDCE;">Ink (18.8:1)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dark Mode Strip -->
+        <div class="card-dark">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4mm;">
+            <span class="font-display" style="font-weight:700;font-size:10.5pt;color:#FFFFFF;">Obsidian CAD Dark Mode</span>
+            <span class="font-mono" style="font-size:7.5pt;color:#8B95AA;">[data-theme="dark"]</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;">
+            <div style="background:#0A0D14;border:1px solid var(--hairline-dark);border-radius:6px;padding:3mm;">
+              <div class="font-mono" style="font-size:7.5pt;font-weight:700;color:#F2F5FA;">#0A0D14</div>
+              <div style="font-size:7pt;color:#8B95AA;">Canvas</div>
+            </div>
+            <div style="background:#121622;border:1px solid var(--hairline-dark);border-radius:6px;padding:3mm;">
+              <div class="font-mono" style="font-size:7.5pt;font-weight:700;color:#F2F5FA;">#121622</div>
+              <div style="font-size:7pt;color:#8B95AA;">Surface</div>
+            </div>
+            <div style="background:#1A2030;border:1px solid var(--hairline-dark);border-radius:6px;padding:3mm;">
+              <div class="font-mono" style="font-size:7.5pt;font-weight:700;color:#F2F5FA;">#1A2030</div>
+              <div style="font-size:7pt;color:#8B95AA;">Subtle</div>
+            </div>
+            <div style="background:#F2F5FA;color:#0A0D14;border-radius:6px;padding:3mm;">
+              <div class="font-mono" style="font-size:7.5pt;font-weight:700;">#F2F5FA</div>
+              <div style="font-size:7pt;color:#444C5E;">Ink (17.5:1)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Classroom Sizing & Semantic Bar -->
+      <div style="margin-top:4mm;display:flex;align-items:center;justify-content:space-between;background:var(--canvas);border:1px solid var(--hairline);border-radius:8px;padding:3mm 5mm;font-size:8pt;">
+        <div class="font-mono" style="font-weight:700;color:var(--ink);">ERGONOMIC TIER &amp; SEMANTIC CODES</div>
+        <div style="display:flex;gap:14px;align-items:center;" class="font-mono">
+          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#0E7C5F;margin-right:4px;"></span>S · Teal #0E7C5F</span>
+          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#1B3BF5;margin-right:4px;"></span>M · Cobalt #1B3BF5</span>
+          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#C93B14;margin-right:4px;"></span>L · Vermilion #C93B14</span>
+          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#7C3AED;margin-right:4px;"></span>ADA Incl. #7C3AED</span>
+          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#B91C1C;margin-right:4px;"></span>Collision #B91C1C</span>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer font-mono">
+      <span>Qawam (قِوام) Brand Guidelines v1.0</span>
+      <span>Page 04 / 08</span>
+    </footer>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- PAGE 05: BILINGUAL TYPOGRAPHY                                          -->
+  <!-- ====================================================================== -->
+  <section class="page">
+    <header class="page-header">
+      <div class="page-header-left">
+        <svg width="20" height="20" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#1B3BF5"/><circle cx="12.2" cy="11.4" r="3.4" fill="#FF6B42"/><path d="M12.2 19.2 C12.2 24.8, 14.4 29.3, 19.8 29.3 L30.8 29.3 Q34.4 29.3, 34.4 32.9 L34.4 38.2" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.2 20.1 L37.0 20.1" stroke="#B9C6FF" stroke-width="4.2" stroke-linecap="round"/></svg>
+        <span class="font-display">Qawam</span><span class="dot"></span><span class="font-ar">قِوام</span>
+      </div>
+      <div class="font-mono" style="color:var(--ink-muted);">05 / BILINGUAL TYPOGRAPHY</div>
+    </header>
+
+    <div class="page-body">
+      <div>
+        <div class="section-kicker"><span class="dot"></span> 04 · TYPE SYSTEM (LTR + RTL + MONO)</div>
+        <h2 class="section-title">Precision Typefaces Built for Dual-Script Engineering</h2>
+        <p class="section-lead">
+          Four harmonized Google Fonts loaded via Next.js with zero fallback shadowing (<code class="inline">adjustFontFallback: false</code>) so English headlines, Arabic RTL copy, and tabular millimeter readouts render with razor-sharp native shaping.
+        </p>
+      </div>
+
+      <div class="grid-2" style="gap:6mm;margin-top:4mm;flex:1;">
+        <!-- Type Specimen Cards -->
+        <div style="display:flex;flex-direction:column;gap:4mm;">
+          <div class="card-white">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="font-mono" style="font-size:7.5pt;color:var(--cobalt);font-weight:600;">DISPLAY HEADINGS (LTR)</span>
+              <span class="font-mono" style="font-size:7.5pt;color:var(--ink-muted);">Space Grotesk · 500–700</span>
+            </div>
+            <div class="font-display" style="font-size:21pt;font-weight:700;letter-spacing:-0.03em;margin-top:4px;line-height:1.1;">
+              Furniture engineered <span style="color:var(--cobalt);">to the millimeter.</span>
+            </div>
+            <div class="font-display" style="font-size:9.5pt;color:var(--ink-muted);margin-top:4px;">Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn 0123456789</div>
+          </div>
+
+          <div class="card-white" style="border-right:3px solid var(--cobalt);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="font-mono" style="font-size:7.5pt;color:var(--vermilion);font-weight:600;">ARABIC RTL PRIMARY</span>
+              <span class="font-mono" style="font-size:7.5pt;color:var(--ink-muted);">IBM Plex Sans Arabic · 400–700</span>
+            </div>
+            <div class="font-ar" style="font-size:19pt;font-weight:700;margin-top:4px;line-height:1.35;text-align:right;">
+              أثاث مدرسي مصمم بالمليمتر ليناسب <span style="color:var(--cobalt);">قوام كل تلميذ.</span>
+            </div>
+            <div class="font-ar" style="font-size:9pt;color:var(--ink-muted);margin-top:3px;text-align:right;">
+              أ ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap:4mm;">
+            <div class="card">
+              <div class="font-mono" style="font-size:7pt;color:var(--ink-muted);margin-bottom:3px;">UI BODY · IBM Plex Sans</div>
+              <div style="font-size:9pt;line-height:1.48;color:var(--ink-secondary);">
+                Clean technical Swiss legibility for forms, statistical tables, reports, and helper guidance.
+              </div>
+            </div>
+            <div class="card-dark">
+              <div class="font-mono" style="font-size:7pt;color:#8FA3FF;margin-bottom:3px;">METRICS · JetBrains Mono</div>
+              <div class="font-mono" style="font-size:10pt;font-weight:700;color:#2FD4A4;">SH 364 mm · DH 584 mm</div>
+              <div class="font-mono" style="font-size:8pt;color:#B4BDCE;margin-top:3px;">P5 / P50 / P95 · R² = 0.94</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Type Scale & Rules -->
+        <div class="card-white" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="font-mono" style="font-size:7.5pt;color:var(--cobalt);font-weight:600;margin-bottom:5px;">TYPE SCALE &amp; HIERARCHY</div>
+            <table class="spec">
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Family</th>
+                  <th>Size</th>
+                  <th>Weight / LH</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Display H1</strong></td>
+                  <td>Space Grotesk / IBM Arabic</td>
+                  <td class="font-mono">40px / 30px</td>
+                  <td class="font-mono">700 · 1.08</td>
+                </tr>
+                <tr>
+                  <td><strong>Section H2</strong></td>
+                  <td>Space Grotesk / IBM Arabic</td>
+                  <td class="font-mono">24px / 20px</td>
+                  <td class="font-mono">600 · 1.20</td>
+                </tr>
+                <tr>
+                  <td><strong>Card H3</strong></td>
+                  <td>Space Grotesk / IBM Arabic</td>
+                  <td class="font-mono">18px / 16px</td>
+                  <td class="font-mono">600 · 1.30</td>
+                </tr>
+                <tr>
+                  <td><strong>Body</strong></td>
+                  <td>IBM Plex Sans / Arabic</td>
+                  <td class="font-mono">15px / 14px</td>
+                  <td class="font-mono">400 · 1.55</td>
+                </tr>
+                <tr>
+                  <td><strong>UI Control</strong></td>
+                  <td>IBM Plex Sans / Arabic</td>
+                  <td class="font-mono">13px</td>
+                  <td class="font-mono">500 · 1.40</td>
+                </tr>
+                <tr>
+                  <td><strong>CAD Readout</strong></td>
+                  <td>JetBrains Mono (<code class="inline">tabular-nums</code>)</td>
+                  <td class="font-mono">12–20px</td>
+                  <td class="font-mono">600 · 1.20</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="background:var(--canvas);border-radius:8px;padding:4mm;font-size:8.2pt;line-height:1.48;color:var(--ink-secondary);margin-top:4mm;">
+            <strong class="font-mono" style="font-size:7.5pt;color:var(--ink);">BILINGUAL TYPESETTING RULES:</strong><br />
+            • Never apply negative tracking (<code class="inline">letter-spacing</code>) on Arabic connected script (<code class="inline">dir="rtl"</code> enforces <code class="inline">letter-spacing: 0</code>).<br />
+            • Keep SI units (<code class="inline">mm</code>, <code class="inline">cm</code>, <code class="inline">kg</code>, <code class="inline">°</code>), ISO/EN references (<code class="inline">ISO 5970</code>), and certificate IDs (<code class="inline">QWM-DZ-*</code>) in <code class="inline">JetBrains Mono</code> with <code class="inline">tabular-nums</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer font-mono">
+      <span>Qawam (قِوام) Brand Guidelines v1.0</span>
+      <span>Page 05 / 08</span>
+    </footer>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- PAGE 06: VOICE, TONE & UI SYSTEM                                       -->
+  <!-- ====================================================================== -->
+  <section class="page">
+    <header class="page-header">
+      <div class="page-header-left">
+        <svg width="20" height="20" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#1B3BF5"/><circle cx="12.2" cy="11.4" r="3.4" fill="#FF6B42"/><path d="M12.2 19.2 C12.2 24.8, 14.4 29.3, 19.8 29.3 L30.8 29.3 Q34.4 29.3, 34.4 32.9 L34.4 38.2" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.2 20.1 L37.0 20.1" stroke="#B9C6FF" stroke-width="4.2" stroke-linecap="round"/></svg>
+        <span class="font-display">Qawam</span><span class="dot"></span><span class="font-ar">قِوام</span>
+      </div>
+      <div class="font-mono" style="color:var(--ink-muted);">06 / VOICE, TONE &amp; UI STANDARDS</div>
+    </header>
+
+    <div class="page-body">
+      <div>
+        <div class="section-kicker"><span class="dot"></span> 05 · COMMUNICATION &amp; INTERACTION CRAFT</div>
+        <h2 class="section-title">Brand Voice, Bilingual Copy &amp; Component Tokens</h2>
+        <p class="section-lead">
+          Qawam speaks like a senior industrial ergonomics engineer running a modern SaaS company—direct, standards-grounded, deeply respectful of student well-being, and free of empty marketing buzzwords.
+        </p>
+      </div>
+
+      <!-- 4 Traits -->
+      <div class="grid-4" style="margin-top:4mm;">
+        <div class="card">
+          <div class="font-display" style="font-weight:700;color:var(--cobalt);font-size:10.5pt;">01. Precise</div>
+          <p style="font-size:8pt;color:var(--ink-secondary);margin-top:3px;line-height:1.42;">Millimeter-exact, standards-backed, verifiable. Never vague or hype-driven.</p>
+        </div>
+        <div class="card">
+          <div class="font-display" style="font-weight:700;color:var(--ink);font-size:10.5pt;">02. Assured</div>
+          <p style="font-size:8pt;color:var(--ink-secondary);margin-top:3px;line-height:1.42;">Modern SaaS authority built to scale regionally and globally—never stiff bureaucracy.</p>
+        </div>
+        <div class="card">
+          <div class="font-display" style="font-weight:700;color:var(--teal);font-size:10.5pt;">03. Human-First</div>
+          <p style="font-size:8pt;color:var(--ink-secondary);margin-top:3px;line-height:1.42;">Every equation serves growing spines and comfortable learning—never cold machinery.</p>
+        </div>
+        <div class="card">
+          <div class="font-display" style="font-weight:700;color:var(--vermilion);font-size:10.5pt;">04. Bilingual-Native</div>
+          <p style="font-size:8pt;color:var(--ink-secondary);margin-top:3px;line-height:1.42;">Equal editorial craft in English and Arabic—never awkward literal translation.</p>
+        </div>
+      </div>
+
+      <!-- Contextual Copy Table -->
+      <div class="card-white" style="margin-top:4.5mm;flex:1;">
+        <table class="spec">
+          <thead>
+            <tr>
+              <th style="width:18%;">Context</th>
+              <th style="width:41%;">English Copy Example</th>
+              <th style="width:41%;text-align:right;">النص العربي المعتمد</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Product Hero</strong></td>
+              <td>Furniture engineered to the millimeter of every student.</td>
+              <td class="font-ar" style="text-align:right;">أثاث مدرسي مصمم بالمليمتر ليناسب قوام كل تلميذ.</td>
+            </tr>
+            <tr>
+              <td><strong>Compliance Fit</strong></td>
+              <td>98.4% cohort accommodation verified against EN 1729.</td>
+              <td class="font-ar" style="text-align:right;">تم التحقق من ملاءمة 98.4% من الفوج وفق معيار EN 1729.</td>
+            </tr>
+            <tr>
+              <td><strong>Mismatch Alert</strong></td>
+              <td>Seat height exceeds P5 popliteal clearance by 18 mm. Switch to S/M/L tiers.</td>
+              <td class="font-ar" style="text-align:right;">ارتفاع المقعد يتجاوز خلوص المأبض بـ 18 مم. يُنصح بتفعيل مقاسات S/M/L.</td>
+            </tr>
+            <tr>
+              <td><strong>Factory Export</strong></td>
+              <td>Production DXF ready — 1:1 mm scale across 5 CAD layers.</td>
+              <td class="font-ar" style="text-align:right;">ملف التصنيع DXF جاهز — مقياس 1:1 بالمليمتر عبر 5 طبقات.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Bottom UI & Prohibition Bar -->
+      <div class="grid-2" style="margin-top:4mm;gap:5mm;">
+        <div style="background:var(--vermilion-soft);border:1px solid rgba(201,59,20,0.2);border-radius:8px;padding:3.5mm 4.5mm;font-size:8pt;color:var(--vermilion);">
+          <strong class="font-mono" style="font-size:7.5pt;">PROHIBITED CLICHÉS:</strong>
+          Avoid <em>revolutionary, game-changing, seamless, synergy, AI-powered magic, leverage</em>. Lead with verified numbers, ISO/EN standards, and tangible posture outcomes.
+        </div>
+        <div style="background:var(--cobalt-soft);border:1px solid rgba(27,59,245,0.2);border-radius:8px;padding:3.5mm 4.5mm;font-size:8pt;color:var(--cobalt-dark);">
+          <strong class="font-mono" style="font-size:7.5pt;">UI &amp; MOTION SPECS:</strong>
+          Radius <code class="inline">10–14px</code> · Hairline <code class="inline">1px</code> borders · Curve <code class="inline">cubic-bezier(0.22, 1, 0.36, 1)</code> (<code class="inline">180ms</code>) · Tactile press <code class="inline">scale(0.98)</code> · Full <code class="inline">prefers-reduced-motion</code> compliance.
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer font-mono">
+      <span>Qawam (قِوام) Brand Guidelines v1.0</span>
+      <span>Page 06 / 08</span>
+    </footer>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- PAGE 07: BRAND SHOWCASE — LOGO & HARDWARE APPLICATION                  -->
+  <!-- ====================================================================== -->
+  <section class="page">
+    <header class="page-header">
+      <div class="page-header-left">
+        <svg width="20" height="20" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#1B3BF5"/><circle cx="12.2" cy="11.4" r="3.4" fill="#FF6B42"/><path d="M12.2 19.2 C12.2 24.8, 14.4 29.3, 19.8 29.3 L30.8 29.3 Q34.4 29.3, 34.4 32.9 L34.4 38.2" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.2 20.1 L37.0 20.1" stroke="#B9C6FF" stroke-width="4.2" stroke-linecap="round"/></svg>
+        <span class="font-display">Qawam</span><span class="dot"></span><span class="font-ar">قِوام</span>
+      </div>
+      <div class="font-mono" style="color:var(--ink-muted);">07 / VISUAL SHOWCASE · IDENTITY &amp; HARDWARE</div>
+    </header>
+
+    <div class="page-body">
+      <div>
+        <div class="section-kicker"><span class="dot"></span> 06 · REAL-WORLD BRAND EXPRESSION</div>
+        <h2 class="section-title">Primary Bilingual Lockup &amp; Physical Compliance Hardware</h2>
+        <p class="section-lead">
+          Qawam bridges digital 3D CAD software and manufactured classroom hardware—carrying one unified visual standard from screen interfaces to riveted anodized aluminum QR compliance plates.
+        </p>
+      </div>
+
+      <div class="grid-2" style="gap:7mm;flex:1;margin-top:5mm;">
+        <div class="mockup-frame">
+          <div style="flex:1;background:#FFFFFF;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0;">
+            <img src="mockups/qawam-logo-presentation.jpg" alt="Qawam Bilingual Logo Presentation" class="mockup-img" style="object-fit:contain;background:#FFFFFF;" />
+          </div>
+          <div style="padding:3.5mm 4.5mm;border-top:1px solid var(--hairline);background:var(--surface);">
+            <div class="font-display" style="font-weight:700;font-size:9.5pt;">Primary Bilingual Identity Lockup</div>
+            <div style="font-size:8pt;color:var(--ink-secondary);margin-top:2px;">
+              Pure abstract cantilever symbol paired with <span class="font-mono">Qawam</span> and <span class="font-ar">قِوام</span> separated by the Signal Vermilion metrology dot on pure white.
+            </div>
+          </div>
+        </div>
+
+        <div class="mockup-frame">
+          <div style="flex:1;overflow:hidden;min-height:0;">
+            <img src="mockups/qawam-furniture-plate-mockup.jpg" alt="Qawam Furniture Compliance Nameplate" class="mockup-img" />
+          </div>
+          <div style="padding:3.5mm 4.5mm;border-top:1px solid var(--hairline);background:var(--surface);">
+            <div class="font-display" style="font-weight:700;font-size:9.5pt;">Anodized Steel-Frame QR Compliance Plate</div>
+            <div style="font-size:8pt;color:var(--ink-secondary);margin-top:2px;">
+              Brushed aluminum nameplate riveted onto matte charcoal tubular steel frames—linking every physical chair directly to Qawam's 90-day QR comfort telemetry.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer font-mono">
+      <span>Qawam (قِوام) Brand Guidelines v1.0</span>
+      <span>Page 07 / 08</span>
+    </footer>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- PAGE 08: STATIONERY MOCKUP & ASSET DIRECTORY                           -->
+  <!-- ====================================================================== -->
+  <section class="page">
+    <header class="page-header">
+      <div class="page-header-left">
+        <svg width="20" height="20" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#1B3BF5"/><circle cx="12.2" cy="11.4" r="3.4" fill="#FF6B42"/><path d="M12.2 19.2 C12.2 24.8, 14.4 29.3, 19.8 29.3 L30.8 29.3 Q34.4 29.3, 34.4 32.9 L34.4 38.2" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.2 20.1 L37.0 20.1" stroke="#B9C6FF" stroke-width="4.2" stroke-linecap="round"/></svg>
+        <span class="font-display">Qawam</span><span class="dot"></span><span class="font-ar">قِوام</span>
+      </div>
+      <div class="font-mono" style="color:var(--ink-muted);">08 / STATIONERY &amp; ASSET DIRECTORY</div>
+    </header>
+
+    <div class="page-body">
+      <div>
+        <div class="section-kicker"><span class="dot"></span> 07 · PRINT COLLATERAL &amp; FILE INDEX</div>
+        <h2 class="section-title">Engineering Dossier Collateral &amp; Repository Asset Map</h2>
+        <p class="section-lead">
+          Complete corporate identity flatlay alongside exact workspace file paths for every logo SVG, generated brand mockup, design token bundle, and source configuration file.
+        </p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.18fr 0.92fr;gap:7mm;flex:1;margin-top:5mm;">
+        <div class="mockup-frame">
+          <div style="flex:1;overflow:hidden;min-height:0;">
+            <img src="mockups/qawam-brand-stationery-mockup.jpg" alt="Qawam Brand Stationery Flatlay" class="mockup-img" />
+          </div>
+          <div style="padding:3.5mm 4.5mm;border-top:1px solid var(--hairline);background:var(--surface);">
+            <div class="font-display" style="font-weight:700;font-size:9.5pt;">Swiss-Grid Engineering Dossier, Stationery &amp; S/M/L QR Stickers</div>
+            <div style="font-size:8pt;color:var(--ink-secondary);margin-top:2px;">
+              A4 ISO 5970 / EN 1729 technical dossier cover, white &amp; obsidian business cards, drafting caliper, and Teal/Cobalt/Vermilion classroom QR size stickers.
+            </div>
+          </div>
+        </div>
+
+        <div class="card-white" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="font-mono" style="font-size:7.5pt;color:var(--cobalt);font-weight:600;margin-bottom:5px;">WORKSPACE ASSET DIRECTORY</div>
+            <table class="spec" style="font-size:7.8pt;">
+              <thead>
+                <tr>
+                  <th>Asset Group</th>
+                  <th>Workspace Path</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Brand Book PDF</strong></td>
+                  <td class="font-mono" style="color:var(--cobalt);">docs/Qawam-Brand-Book.pdf<br />public/brand/Qawam-Brand-Book.pdf</td>
+                </tr>
+                <tr>
+                  <td><strong>Brand Guidelines</strong></td>
+                  <td class="font-mono">docs/brand-guidelines.md</td>
+                </tr>
+                <tr>
+                  <td><strong>Design Tokens</strong></td>
+                  <td class="font-mono">assets/design-tokens.json<br />assets/design-tokens.css</td>
+                </tr>
+                <tr>
+                  <td><strong>Vector Logos (7)</strong></td>
+                  <td class="font-mono">public/brand/qawam-*.svg<br />src/app/icon.svg</td>
+                </tr>
+                <tr>
+                  <td><strong>Brand Mockups (3)</strong></td>
+                  <td class="font-mono">public/brand/mockups/*.jpg</td>
+                </tr>
+                <tr>
+                  <td><strong>App Config &amp; UI</strong></td>
+                  <td class="font-mono">src/config/brand.ts<br />src/components/brand/BrandLogo.tsx<br />src/styles/tokens.css</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card-dark" style="padding:4mm 4.5mm;margin-top:4mm;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div class="font-display" style="font-size:11pt;font-weight:700;color:#FFFFFF;">Qawam · <span class="font-ar">قِوام</span></div>
+                <div class="font-mono" style="font-size:7.5pt;color:#8FA3FF;margin-top:2px;">qawam.io · ISO 5970 · EN 1729 · NA · ADA</div>
+              </div>
+              <svg width="30" height="30" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#1B3BF5"/><circle cx="12.2" cy="11.4" r="3.4" fill="#FF6B42"/><path d="M12.2 19.2 C12.2 24.8, 14.4 29.3, 19.8 29.3 L30.8 29.3 Q34.4 29.3, 34.4 32.9 L34.4 38.2" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.2 20.1 L37.0 20.1" stroke="#B9C6FF" stroke-width="4.2" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer font-mono">
+      <span>Qawam (قِوام) Brand Guidelines v1.0</span>
+      <span>Page 08 / 08</span>
+    </footer>
+  </section>
+
+</body>
+</html>

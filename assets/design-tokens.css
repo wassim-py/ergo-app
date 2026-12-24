@@ -1,0 +1,99 @@
+/* Design Tokens - Auto-generated */
+/* Do not edit directly - modify tokens.json instead */
+
+/* === PRIMITIVES === */
+:root {
+  --primitive-color-cobalt-50: #EEF1FF;
+  --primitive-color-cobalt-100: #DCE2FF;
+  --primitive-color-cobalt-200: #B9C6FF;
+  --primitive-color-cobalt-300: #8FA3FF;
+  --primitive-color-cobalt-400: #6382FF;
+  --primitive-color-cobalt-500: #1B3BF5;
+  --primitive-color-cobalt-600: #132BC4;
+  --primitive-color-cobalt-700: #0E2096;
+  --primitive-color-cobalt-800: #091568;
+  --primitive-color-cobalt-900: #060D42;
+  --primitive-color-vermilion-50: #FFF1EC;
+  --primitive-color-vermilion-100: #FFE0D5;
+  --primitive-color-vermilion-200: #FFC0AA;
+  --primitive-color-vermilion-300: #FF9875;
+  --primitive-color-vermilion-400: #FF6B42;
+  --primitive-color-vermilion-500: #E84C22;
+  --primitive-color-vermilion-600: #C93B14;
+  --primitive-color-vermilion-700: #9E2C0E;
+  --primitive-color-vermilion-800: #75200A;
+  --primitive-color-vermilion-900: #4F1506;
+  --primitive-color-teal-50: #ECFDF7;
+  --primitive-color-teal-100: #D1FAEC;
+  --primitive-color-teal-200: #A4F4DA;
+  --primitive-color-teal-300: #6CE7C2;
+  --primitive-color-teal-400: #2FD4A4;
+  --primitive-color-teal-500: #0E7C5F;
+  --primitive-color-teal-600: #095C46;
+  --primitive-color-teal-700: #074736;
+  --primitive-color-teal-800: #053327;
+  --primitive-color-teal-900: #032119;
+  --primitive-color-neutral-0: #FFFFFF;
+  --primitive-color-neutral-50: #F6F7FA;
+  --primitive-color-neutral-100: #ECEFF5;
+  --primitive-color-neutral-200: #D8DDE8;
+  --primitive-color-neutral-400: #8B95AA;
+  --primitive-color-neutral-500: #5C657A;
+  --primitive-color-neutral-600: #444C5E;
+  --primitive-color-neutral-800: #1A2030;
+  --primitive-color-neutral-900: #121622;
+  --primitive-color-neutral-950: #0A0D14;
+  --primitive-color-timber-400: #D69963;
+  --primitive-color-timber-500: #9A5D2A;
+  --primitive-color-amber-400: #F59E0B;
+  --primitive-color-amber-600: #B45309;
+  --primitive-color-crimson-400: #F87171;
+  --primitive-color-crimson-600: #B91C1C;
+  --primitive-typography-font-display: 'Space Grotesk', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --primitive-typography-font-sans: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --primitive-typography-font-arabic: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
+  --primitive-typography-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --primitive-radius-sm: 6px;
+  --primitive-radius-md: 10px;
+  --primitive-radius-lg: 14px;
+  --primitive-radius-xl: 18px;
+  --primitive-radius-full: 9999px;
+  --primitive-spacing-xs: 4px;
+  --primitive-spacing-sm: 8px;
+  --primitive-spacing-md: 16px;
+  --primitive-spacing-lg: 24px;
+  --primitive-spacing-xl: 32px;
+  --primitive-spacing-2xl: 48px;
+}
+
+/* === SEMANTIC === */
+:root {
+  --color-primary: #1B3BF5;
+  --color-primary-hover: #132BC4;
+  --color-primary-light: #6382FF;
+  --color-secondary: #0E7C5F;
+  --color-secondary-light: #2FD4A4;
+  --color-accent: #C93B14;
+  --color-accent-graphic: #E84C22;
+  --color-accent-light: #FF6B42;
+  --color-canvas: #F6F7FA;
+  --color-surface: #FFFFFF;
+  --color-subtle: #ECEFF5;
+  --color-ink-primary: #0A0D14;
+  --color-ink-secondary: #444C5E;
+  --color-ink-muted: #5C657A;
+  --color-success: #0E7C5F;
+  --color-warning: #B45309;
+  --color-danger: #B91C1C;
+  --color-info: #1B3BF5;
+}
+
+/* === COMPONENTS === */
+:root {
+  --button-primary-bg: #1B3BF5;
+  --button-primary-bg-hover: #132BC4;
+  --button-primary-text: #FFFFFF;
+  --button-radius: 10px;
+  --card-bg: #FFFFFF;
+  --card-radius: 14px;
+}

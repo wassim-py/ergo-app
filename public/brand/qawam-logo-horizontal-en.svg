@@ -1,0 +1,27 @@
+<svg width="240" height="56" viewBox="0 0 240 56" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Qawam">
+  <g transform="translate(4, 4)">
+    <circle cx="10.8" cy="9.5" r="3.8" fill="#E84C22" />
+    <path
+      d="M10.8 18.2 C10.8 24.5, 13.2 29.6, 19.2 29.6 L31.8 29.6 Q35.8 29.6, 35.8 33.6 L35.8 39.8"
+      stroke="#1B3BF5"
+      stroke-width="4.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M21.8 19.2 L38.7 19.2"
+      stroke="#0D111D"
+      stroke-width="4.6"
+      stroke-linecap="round"
+    />
+  </g>
+  <text
+    x="62"
+    y="37"
+    fill="#0D111D"
+    font-family="'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif"
+    font-size="30"
+    font-weight="700"
+    letter-spacing="-0.03em"
+  >Qawam</text>
+</svg>
