@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { WILAYAS } from '@/lib/data/wilayas';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   const cohorts = await prisma.cohort.findMany({
     include: {

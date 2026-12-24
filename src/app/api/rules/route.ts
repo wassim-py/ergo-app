@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { DEFAULT_ERGONOMIC_RULES } from '@/lib/ergonomics/equations';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   const profiles = await prisma.ergonomicRuleProfile.findMany({
     orderBy: { createdAt: 'asc' },

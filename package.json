@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
+    "postinstall": "prisma generate",
     "start": "next start",
     "lint": "next lint",
     "test": "vitest run",
@@ -12,6 +13,10 @@
     "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@neon/config": "^1.19.0",
+    "@neon/env": "^2.1.32",
+    "@neondatabase/serverless": "^0.10.4",
+    "@prisma/adapter-neon": "^5.22.0",
     "@prisma/client": "5.22.0",
     "@react-three/drei": "9.114.3",
     "@react-three/fiber": "8.17.10",
@@ -24,6 +29,7 @@
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "three": "^0.169.0",
+    "ws": "^8.23.4",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
@@ -33,6 +39,7 @@
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
     "@types/three": "^0.169.0",
+    "@types/ws": "^8.18.2",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.47",
     "prisma": "5.22.0",

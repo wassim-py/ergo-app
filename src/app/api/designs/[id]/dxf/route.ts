@@ -3,6 +3,8 @@ import { prisma } from '@/lib/db';
 import { generateFurnitureDxf } from '@/lib/exporters/dxf-generator';
 import type { ComputedDimensionsMm, FurnitureType } from '@/lib/ergonomics/equations';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(
   _req: NextRequest,
   { params }: { params: { id: string } }

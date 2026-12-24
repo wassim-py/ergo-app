@@ -6,6 +6,8 @@ import {
   type StudentRecordInput,
 } from '@/lib/anthropometry/validation';
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }

@@ -18,6 +18,8 @@ import {
   evaluateCohortMismatch,
 } from '@/lib/ergonomics/accommodation';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: NextRequest) {
   const cohortId = req.nextUrl.searchParams.get('cohortId');
   const designs = await prisma.furnitureDesign.findMany({

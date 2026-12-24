@@ -4,6 +4,8 @@ out/
 dist/
 prisma/dev.db
 prisma/dev.db-journal
+.env
 .env.local
 instruction-dump.txt
 *.log
+.neon

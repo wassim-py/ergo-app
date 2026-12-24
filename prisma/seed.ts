@@ -1,4 +1,6 @@
 import { PrismaClient } from '@prisma/client';
+import fs from 'node:fs';
+import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import {
   validateAndNormalizeStudent,
@@ -15,7 +17,28 @@ import {
   evaluateCohortMismatch,
 } from '../src/lib/ergonomics/accommodation';
 
-const prisma = new PrismaClient();
+function loadEnvIfNeeded() {
+  if (process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL) return;
+  for (const filename of ['.env.local', '.env']) {
+    const filePath = path.resolve(process.cwd(), filename);
+    if (!fs.existsSync(filePath)) continue;
+    const content = fs.readFileSync(filePath, 'utf8');
+    for (const line of content.split(/\r?\n/)) {
+      const match = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+      if (!match) continue;
+      const [, key, rawVal] = match;
+      if (!process.env[key]) {
+        process.env[key] = rawVal.replace(/^["']|["']$/g, '');
+      }
+    }
+  }
+}
+
+loadEnvIfNeeded();
+
+const prisma = new PrismaClient({
+  datasourceUrl: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL,
+});
 
 function seededRand(seed: number) {
   let s = seed % 2147483647;

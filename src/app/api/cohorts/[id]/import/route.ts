@@ -3,6 +3,8 @@ import { prisma } from '@/lib/db';
 import { buildExcelTemplateBuffer, parseSpreadsheetBuffer } from '@/lib/exporters/excel-io';
 import { validateAndNormalizeStudent, type Stage } from '@/lib/anthropometry/validation';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   const buf = buildExcelTemplateBuffer();
   return new NextResponse(new Uint8Array(buf), {
