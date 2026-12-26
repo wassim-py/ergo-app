@@ -90,16 +90,40 @@ describe('12-equation ISO 5970 / EN 1729 ergonomic engine', () => {
     expect(fixedEval.adjustableAccommodationRate).toBeGreaterThanOrEqual(fixedEval.accommodationRate);
   });
 
-  it('applies all 4 inclusive special-needs overrides (WHEELCHAIR, ADHD, LUMBAR, LOW_VISION)', () => {
-    const adaDim = computeFurnitureDimensions(sampleCohort, 'TABLE', DEFAULT_ERGONOMIC_RULES, 'WHEELCHAIR');
+  it('applies all 5 inclusive special-needs overrides (WHEELCHAIR, MOTOR_SUPPORT, ADHD, LUMBAR, LOW_VISION)', () => {
+    const adaDim = computeFurnitureDimensions(sampleCohort, 'TABLE', DEFAULT_ERGONOMIC_RULES, 'WHEELCHAIR', {
+      wheelchairSeatHeightCm: 48,
+      wheelchairArmrestHeightCm: 68,
+      wheelchairWidthCm: 65,
+      forwardReachCm: 42,
+      hasErgonomicCutout: true,
+      hasTiltableTop: true,
+      deskTiltDeg: 15,
+    });
     expect(adaDim.deskHeightMm).toBeGreaterThanOrEqual(750);
     expect(adaDim.underDeskThighClearMm).toBeGreaterThanOrEqual(700);
     expect(adaDim.deskWidthMm).toBeGreaterThanOrEqual(850);
+    expect(adaDim.wheelchairAccessWidthMm).toBeGreaterThanOrEqual(780);
+    expect(adaDim.wheelchairKneeDepthMm).toBeGreaterThanOrEqual(500);
+    expect(adaDim.ergonomicCutoutWidthMm).toBeGreaterThan(300);
+    expect(adaDim.ergonomicCutoutDepthMm).toBe(120);
+    expect(adaDim.adjustableHeightRangeMm).toEqual([650, 850]);
     expect(adaDim.seatHeightMm).toBeLessThanOrEqual(440);
     expect(adaDim.isWheelchairAccessible).toBe(true);
 
+    const motorDim = computeFurnitureDimensions(sampleCohort, 'SET', DEFAULT_ERGONOMIC_RULES, 'MOTOR_SUPPORT');
+    expect(motorDim.hasLateralThoracicSupport).toBe(true);
+    expect(motorDim.armrestHeightMm).toBeGreaterThanOrEqual(180);
+    expect(motorDim.armrestHeightMm).toBeLessThanOrEqual(240);
+    expect(motorDim.hasAdjustableFootrest).toBe(true);
+    expect(motorDim.hasHeadrest).toBe(true);
+    expect(motorDim.hasSafetyHarness).toBe(true);
+    expect(motorDim.deskTiltDeg).toBe(15);
+
     const adhdDim = computeFurnitureDimensions(sampleCohort, 'SET', DEFAULT_ERGONOMIC_RULES, 'ADHD');
     expect(adhdDim.hasSwingingFootrest).toBe(true);
+    expect(adhdDim.hasFootFidgetBand).toBe(true);
+    expect(adhdDim.hasActiveWobbleSeat).toBe(true);
 
     const lumbarDim = computeFurnitureDimensions(sampleCohort, 'CHAIR', DEFAULT_ERGONOMIC_RULES, 'LUMBAR');
     expect(lumbarDim.backrestAngleDeg).toBe(110);
@@ -107,6 +131,10 @@ describe('12-equation ISO 5970 / EN 1729 ergonomic engine', () => {
 
     const lowVisionDim = computeFurnitureDimensions(sampleCohort, 'SINGLE_DESK', DEFAULT_ERGONOMIC_RULES, 'LOW_VISION');
     expect(lowVisionDim.isMatteHighContrast).toBe(true);
+    expect(lowVisionDim.hasTactileAntiSlipLip).toBe(true);
+    expect(lowVisionDim.hasReadingBookStand).toBe(true);
+    expect(lowVisionDim.readingStandAngleDeg).toBeGreaterThanOrEqual(15);
+    expect(lowVisionDim.edgeContrastLrvMin).toBe(30);
     expect(lowVisionDim.deskTiltDeg).toBe(12);
   });
 

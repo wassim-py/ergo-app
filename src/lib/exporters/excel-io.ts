@@ -1,11 +1,18 @@
 import * as XLSX from 'xlsx';
-import type { CaptureMethod, Sex, SpecialNeedsProfile, StudentRecordInput } from '../anthropometry/validation';
+import {
+  ALL_SPECIAL_NEEDS,
+  type CaptureMethod,
+  type Sex,
+  type SpecialNeedsProfile,
+  type StudentRecordInput,
+} from '../anthropometry/validation';
 
 const TEMPLATE_HEADERS = [
   'studentCode',
   'age',
   'sex',
   'stature_cm',
+  'weight_kg',
   'sittingHeight_cm',
   'poplitealHeight_cm',
   'buttockPoplitealLen_cm',
@@ -13,7 +20,6 @@ const TEMPLATE_HEADERS = [
   'hipBreadthSit_cm',
   'thighThickness_cm',
   'kneeHeightSit_cm',
-  'weight_kg',
   'sittingShoulderHeight_cm',
   'buttockKneeLength_cm',
   'shoulderBreadth_cm',
@@ -21,13 +27,17 @@ const TEMPLATE_HEADERS = [
   'forearmLength_cm',
   'upperArmLength_cm',
   'specialNeeds',
+  'wheelchairSeatHeight_cm',
+  'wheelchairArmrestHeight_cm',
+  'wheelchairWidth_cm',
+  'forwardReach_cm',
 ];
 
 export function buildExcelTemplateBuffer(): Buffer {
   const sampleRows = [
     TEMPLATE_HEADERS,
-    ['STD-001', 9.5, 'F', 134.5, 70.2, 34.0, 36.5, 19.2, 26.8, 11.4, 41.8, 29.5, 45.2, 44.5, 31.2, 35.0, 34.0, 25.0, 'NONE'],
-    ['STD-002', 10.2, 'M', 141.0, 73.1, 36.2, 38.4, 20.1, 28.0, 12.1, 44.2, 34.0, 47.6, 46.8, 33.4, 37.2, 35.8, 26.2, 'NONE'],
+    ['STD-001', 9.5, 'F', 134.5, 29.5, 70.2, 34.0, 36.5, 19.2, 26.8, 11.4, 41.8, 45.2, 44.5, 31.2, 35.0, 34.0, 25.0, 'NONE', null, null, null, null],
+    ['STD-002', 10.2, 'M', 141.0, 34.0, 73.1, 36.2, 38.4, 20.1, 28.0, 12.1, 44.2, 47.6, 46.8, 33.4, 37.2, 35.8, 26.2, 'WHEELCHAIR', 48, 68, 65, 42],
   ];
   const wb = XLSX.utils.book_new();
   const ws = XLSX.utils.aoa_to_sheet(sampleRows);
@@ -40,6 +50,7 @@ const COLUMN_ALIASES: Record<string, string[]> = {
   age: ['age', 'age_yrs', 'العمر', 'السن'],
   sex: ['sex', 'gender', 'الجنس'],
   stature: ['stature', 'stature_cm', 'height', 'height_cm', 'الطول الكلي', 'القامة', 'الطول'],
+  weightKg: ['weight', 'weight_kg', 'weightkg', 'الوزن', 'وزن التلميذ'],
   sittingHeight: ['sittingheight', 'sittingheight_cm', 'طول الجلوس'],
   poplitealHeight: ['poplitealheight', 'poplitealheight_cm', 'popliteal', 'ارتفاع المأبض', 'المأبض'],
   buttockPoplitealLen: ['buttockpopliteallen', 'buttockpopliteallen_cm', 'bpl', 'طول الأرداف-المأبض', 'الأرداف المأبض'],
@@ -47,14 +58,17 @@ const COLUMN_ALIASES: Record<string, string[]> = {
   hipBreadthSit: ['hipbreadthsit', 'hipbreadthsit_cm', 'hip', 'عرض الورك'],
   thighThickness: ['thighthickness', 'thighthickness_cm', 'سمك الفخذ'],
   kneeHeightSit: ['kneeheightsit', 'kneeheightsit_cm', 'knee', 'ارتفاع الركبة'],
-  weightKg: ['weight', 'weight_kg', 'weightkg', 'الوزن'],
   sittingShoulderHeight: ['sittingshoulderheight', 'sittingshoulderheight_cm', 'ارتفاع الكتف'],
   buttockKneeLength: ['buttockkneelength', 'buttockkneelength_cm', 'bkl', 'طول الأرداف-الركبة'],
   shoulderBreadth: ['shoulderbreadth', 'shoulderbreadth_cm', 'عرض الكتفين'],
   elbowToElbowBreadth: ['elbowtoelbowbreadth', 'elbowtoelbowbreadth_cm', 'عرض المرفقين'],
   forearmLength: ['forearmlength', 'forearmlength_cm', 'طول الساعد'],
   upperArmLength: ['upperarmlength', 'upperarmlength_cm', 'طول الذراع'],
-  specialNeedsProfile: ['specialneeds', 'specialneedsprofile', 'الاحتياجات'],
+  specialNeedsProfile: ['specialneeds', 'specialneedsprofile', 'الاحتياجات', 'الاحتياجات الخاصة'],
+  wheelchairSeatHeight: ['wheelchairseatheight', 'wheelchairseatheight_cm', 'ارتفاع الجلوس على الكرسي المتحرك'],
+  wheelchairArmrestHeight: ['wheelchairarmrestheight', 'wheelchairarmrestheight_cm', 'ارتفاع مسند الذراع للكرسي'],
+  wheelchairWidth: ['wheelchairwidth', 'wheelchairwidth_cm', 'عرض الكرسي المتحرك'],
+  forwardReach: ['forwardreach', 'forwardreach_cm', 'مدى الوصول الأمامي'],
 };
 
 function findVal(row: Record<string, unknown>, field: string): unknown {
@@ -95,13 +109,14 @@ export function parseSpreadsheetBuffer(buffer: ArrayBuffer): StudentRecordInput[
         return Number.isFinite(val) && val > 0 ? val : fallback;
       };
       const optNum = (field: string): number | null => {
-        const val = Number(findVal(row, field));
+        const raw = findVal(row, field);
+        if (raw === null || raw === undefined || raw === '') return null;
+        const val = Number(raw);
         return Number.isFinite(val) && val > 0 ? val : null;
       };
 
-      const rawNeed = String(findVal(row, 'specialNeedsProfile') ?? 'NONE').toUpperCase();
-      const validNeeds: SpecialNeedsProfile[] = ['NONE', 'WHEELCHAIR', 'ADHD', 'LUMBAR', 'LOW_VISION'];
-      const specialNeedsProfile = (validNeeds.includes(rawNeed as SpecialNeedsProfile)
+      const rawNeed = String(findVal(row, 'specialNeedsProfile') ?? 'NONE').trim().toUpperCase();
+      const specialNeedsProfile = (ALL_SPECIAL_NEEDS.includes(rawNeed as SpecialNeedsProfile)
         ? rawNeed
         : 'NONE') as SpecialNeedsProfile;
 
@@ -126,6 +141,10 @@ export function parseSpreadsheetBuffer(buffer: ArrayBuffer): StudentRecordInput[
         elbowToElbowBreadth: optNum('elbowToElbowBreadth'),
         forearmLength: optNum('forearmLength'),
         upperArmLength: optNum('upperArmLength'),
+        wheelchairSeatHeight: optNum('wheelchairSeatHeight'),
+        wheelchairArmrestHeight: optNum('wheelchairArmrestHeight'),
+        wheelchairWidth: optNum('wheelchairWidth'),
+        forwardReach: optNum('forwardReach'),
       };
     })
     .filter((r): r is StudentRecordInput => r !== null);

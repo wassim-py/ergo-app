@@ -39,7 +39,12 @@ describe('Excel anthropometric template & batch parser', () => {
       sex: 'M',
       stature: 141.0,
       poplitealHeight: 36.2,
-      specialNeedsProfile: 'NONE',
+      weightKg: 34.0,
+      specialNeedsProfile: 'WHEELCHAIR',
+      wheelchairSeatHeight: 48,
+      wheelchairArmrestHeight: 68,
+      wheelchairWidth: 65,
+      forwardReach: 42,
     });
   });
 

@@ -37,6 +37,7 @@ vi.mock('@/lib/db', () => ({
 
 import { GET as getDesigns, POST as createDesign } from '../designs/route';
 import { GET as getDesignDxf } from '../designs/[id]/dxf/route';
+import { POST as previewDxf } from '../dxf/preview/route';
 import { GET as getRules, POST as createRule } from '../rules/route';
 import { GET as getCerts, POST as createCert } from '../certificates/route';
 import { GET as getSurveys, POST as createSurvey } from '../surveys/route';
@@ -129,6 +130,11 @@ describe('Designs, DXF, Rules, Certificates, Surveys & Wilaya Analytics API rout
     expect(createRes.status).toBe(201);
     expect(created.design.id).toBe('des-9988');
     expect(created.design.accommodationRate).toBeGreaterThan(0);
+    const parsedDims = JSON.parse(created.design.dimensionsJson);
+    expect(parsedDims.materialSpec).toBeDefined();
+    expect(parsedDims.materialSpec.stage).toBe('PRIMARY');
+    expect(parsedDims.en1729Distribution.totalStudents).toBe(2);
+    expect(parsedDims.en1729Distribution.inclusiveStudentsCount).toBe(1);
     expect(mockPrisma.chairAsset.upsert).toHaveBeenCalledTimes(2);
   });
 
@@ -159,6 +165,23 @@ describe('Designs, DXF, Rules, Certificates, Surveys & Wilaya Analytics API rout
     expect(ok.headers.get('Content-Disposition')).toContain('jijel-4ap-primary-set.dxf');
     expect(text).toContain('$INSUNITS\n70\n4');
     expect(text.trim().endsWith('EOF')).toBe(true);
+
+    // Stateless Quick Calculator DXF preview endpoint
+    const quickDxfRes = await previewDxf(
+      new NextRequest('http://localhost:3000/api/dxf/preview', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: 'Quick Wheelchair Preview',
+          furnitureType: 'TABLE',
+          dimensionsMm: computeFurnitureDimensions([], 'TABLE', undefined, 'WHEELCHAIR'),
+        }),
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    expect(quickDxfRes.status).toBe(200);
+    const quickText = await quickDxfRes.text();
+    expect(quickText).toContain('INCLUSIVE_ADA');
+    expect(quickText.trim().endsWith('EOF')).toBe(true);
   });
 
   it('GET & POST /api/rules and /api/certificates handle CRUD and missing design errors', async () => {
@@ -214,6 +237,7 @@ describe('Designs, DXF, Rules, Certificates, Surveys & Wilaya Analytics API rout
     expect(certRes.status).toBe(201);
     expect(certBody.certificate.certCode).toMatch(/^QWM-DZ-18-2026-[A-Z0-9]{1,4}$/);
     expect(certBody.certificate.issuedToFactory).toBe('Numidia Woodworks');
+    expect(certBody.certificate.standardsJson).toContain('EN 1729-2:2015 (Structural Load)');
   });
 
   it('POST /api/surveys resolves cohort via assetCode, clamps backPainScore, and rejects when no cohort exists', async () => {

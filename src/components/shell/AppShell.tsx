@@ -8,6 +8,7 @@ import {
   BarChart3,
   Box,
   Building2,
+  Calculator,
   Database,
   Factory,
   Grid2x2,
@@ -81,6 +82,7 @@ export function AppShell({
 
   const navItems = [
     { href: '/', label: t.nav.overview, icon: LayoutDashboard, roles: ['ENGINEER', 'DIRECTORATE', 'FACTORY'] },
+    { href: '/calculator', label: t.nav.calculator, icon: Calculator, roles: ['ENGINEER', 'DIRECTORATE', 'FACTORY'] },
     { href: '/cohorts', label: t.nav.cohorts, icon: Database, roles: ['ENGINEER', 'DIRECTORATE'] },
     { href: '/analytics', label: t.nav.analytics, icon: BarChart3, roles: ['ENGINEER', 'DIRECTORATE'] },
     { href: '/studio', label: t.nav.studio, icon: Box, roles: ['ENGINEER', 'FACTORY'] },
@@ -135,9 +137,6 @@ export function AppShell({
               <div className="font-display font-bold text-lg leading-none tracking-tight text-ink-primary flex items-center gap-1.5 truncate">
                 <span>{locale === 'ar' ? BRAND_CONFIG.name.ar : BRAND_CONFIG.name.en}</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-signal-graphic shrink-0" aria-hidden="true" />
-                <span className="text-xs font-sans font-medium text-ink-muted">
-                  {locale === 'ar' ? BRAND_CONFIG.name.en : BRAND_CONFIG.name.ar}
-                </span>
               </div>
               <div className="text-[11px] font-mono text-ink-muted truncate mt-1">
                 ISO 5970 · EN 1729

@@ -3,6 +3,7 @@ import {
   ALL_MEASUREMENT_KEYS,
   CORE_MEASUREMENT_KEYS,
   EXTENDED_MEASUREMENT_KEYS,
+  estimateExpectedWeightKg,
   inferStageFromAge,
   validateAndNormalizeStudent,
   type StudentRecordInput,
@@ -26,23 +27,27 @@ function makeValidPrimaryStudent(overrides: Partial<StudentRecordInput> = {}): S
 }
 
 describe('Anthropometric validation & normalization', () => {
-  it('exports 8 core, 10 extended, and 18 total measurement keys', () => {
-    expect(CORE_MEASUREMENT_KEYS).toHaveLength(8);
-    expect(EXTENDED_MEASUREMENT_KEYS).toHaveLength(10);
+  it('exports 9 core (incl. weightKg), 9 extended, and 18 total measurement keys', () => {
+    expect(CORE_MEASUREMENT_KEYS).toHaveLength(9);
+    expect(CORE_MEASUREMENT_KEYS).toContain('weightKg');
+    expect(EXTENDED_MEASUREMENT_KEYS).toHaveLength(9);
     expect(ALL_MEASUREMENT_KEYS).toHaveLength(18);
     expect(new Set(ALL_MEASUREMENT_KEYS).size).toBe(18);
   });
 
-  it('infers school stage accurately from student age boundaries', () => {
+  it('infers all 5 educational stages accurately from student age boundaries', () => {
+    expect(inferStageFromAge(4)).toBe('KINDERGARTEN');
+    expect(inferStageFromAge(5.9)).toBe('KINDERGARTEN');
     expect(inferStageFromAge(6)).toBe('PRIMARY');
     expect(inferStageFromAge(11.1)).toBe('PRIMARY');
     expect(inferStageFromAge(11.2)).toBe('MIDDLE');
     expect(inferStageFromAge(15.1)).toBe('MIDDLE');
     expect(inferStageFromAge(15.2)).toBe('SECONDARY');
     expect(inferStageFromAge(18)).toBe('SECONDARY');
+    expect(inferStageFromAge(19)).toBe('UNIVERSITY');
   });
 
-  it('normalizes a valid Essential-Mode student and estimates all 10 extended fields', () => {
+  it('normalizes a valid student with BMI weight fallback when omitted and estimates missing extended fields', () => {
     const out = validateAndNormalizeStudent(makeValidPrimaryStudent(), 'PRIMARY');
 
     expect(out.hasOutlierWarning).toBe(false);
@@ -65,14 +70,13 @@ describe('Anthropometric validation & normalization', () => {
       ])
     );
 
-    // Check Drillis & Contini proportional formulas
-    expect(out.weightKg).toBe(Number((Math.pow(1.35, 2) * 16.8).toFixed(1)));
+    expect(out.weightKg).toBe(estimateExpectedWeightKg(135, 'PRIMARY'));
     expect(out.sittingShoulderHeight).toBe(Number((71 * 0.655).toFixed(1)));
     expect(out.lowerLegLength).toBe(35);
     expect(out.buttockKneeLength).toBe(Number((37 * 1.22).toFixed(1)));
   });
 
-  it('preserves explicitly provided extended measurements and marks zero estimated fields', () => {
+  it('preserves explicitly provided weight, extended measurements, and wheelchair dimensions', () => {
     const out = validateAndNormalizeStudent(
       makeValidPrimaryStudent({
         age: 16.5,
@@ -94,7 +98,11 @@ describe('Anthropometric validation & normalization', () => {
         elbowToElbowBreadth: 46.0,
         sittingShoulderHeight: 58.2,
         buttockKneeLength: 56.4,
-        specialNeedsProfile: 'LUMBAR',
+        specialNeedsProfile: 'WHEELCHAIR',
+        wheelchairSeatHeight: 48,
+        wheelchairArmrestHeight: 68,
+        wheelchairWidth: 65,
+        forwardReach: 42,
         captureMethod: 'CAMERA',
       }),
       'SECONDARY'
@@ -104,40 +112,43 @@ describe('Anthropometric validation & normalization', () => {
     expect(out.estimatedFields).toEqual([]);
     expect(out.weightKg).toBe(62.3);
     expect(out.trunkLength).toBe(52.1);
-    expect(out.specialNeedsProfile).toBe('LUMBAR');
+    expect(out.specialNeedsProfile).toBe('WHEELCHAIR');
+    expect(out.wheelchairSeatHeight).toBe(48);
+    expect(out.wheelchairArmrestHeight).toBe(68);
+    expect(out.wheelchairWidth).toBe(65);
+    expect(out.forwardReach).toBe(42);
     expect(out.captureMethod).toBe('CAMERA');
   });
 
-  it('uses different BMI factors per stage when estimating weight', () => {
-    const primary = validateAndNormalizeStudent(makeValidPrimaryStudent({ stature: 145 }), 'PRIMARY');
-    const middle = validateAndNormalizeStudent(
-      makeValidPrimaryStudent({ age: 13, stature: 145, sittingHeight: 76, poplitealHeight: 37, kneeHeightSit: 45 }),
-      'MIDDLE'
-    );
-    const secondary = validateAndNormalizeStudent(
-      makeValidPrimaryStudent({ age: 16, stature: 145, sittingHeight: 76, poplitealHeight: 37, kneeHeightSit: 45 }),
-      'SECONDARY'
-    );
+  it('uses progressive BMI factors across Kindergarten through University when estimating weight', () => {
+    const kg = estimateExpectedWeightKg(110, 'KINDERGARTEN');
+    const pri = estimateExpectedWeightKg(145, 'PRIMARY');
+    const mid = estimateExpectedWeightKg(145, 'MIDDLE');
+    const sec = estimateExpectedWeightKg(145, 'SECONDARY');
+    const uni = estimateExpectedWeightKg(145, 'UNIVERSITY');
 
-    expect(primary.weightKg).toBeLessThan(middle.weightKg);
-    expect(middle.weightKg).toBeLessThan(secondary.weightKg);
+    expect(kg).toBeGreaterThan(14);
+    expect(pri).toBeLessThan(mid);
+    expect(mid).toBeLessThan(sec);
+    expect(sec).toBeLessThan(uni);
   });
 
-  it('flags age, stage-band, anatomical proportion, and core field range violations', () => {
+  it('flags age, stage-band, anatomical proportion, core field, and wheelchair range violations', () => {
     const bad = validateAndNormalizeStudent(
       {
         studentCode: 'ERR-1',
-        age: 3, // < 5
+        age: 2, // < 3
         sex: 'M',
         stature: 170, // outside PRIMARY max (162)
         sittingHeight: 130, // >= 0.72 * stature
-        poplitealHeight: 80, // > 60 and >= 0.45 * stature
-        buttockPoplitealLen: 15, // < 22
+        poplitealHeight: 80, // > 62 and >= 0.45 * stature
+        buttockPoplitealLen: 15, // < 18
         sittingElbowHeight: 40, // > 36
-        hipBreadthSit: 12, // < 18
+        hipBreadthSit: 12, // < 16
         thighThickness: 30, // > 26
         kneeHeightSit: 70, // <= poplitealHeight
         weightKg: 90, // outside PRIMARY max (65)
+        wheelchairWidth: 99, // > 85
       },
       'PRIMARY'
     );
@@ -154,6 +165,7 @@ describe('Anthropometric validation & normalization', () => {
     expect(bad.outlierNotes.some((n) => n.includes('Sitting hip breadth'))).toBe(true);
     expect(bad.outlierNotes.some((n) => n.includes('Thigh thickness'))).toBe(true);
     expect(bad.outlierNotes.some((n) => n.includes('Weight'))).toBe(true);
+    expect(bad.outlierNotes.some((n) => n.includes('Wheelchair width'))).toBe(true);
   });
 
   it('flags popliteal height outside stage band even when globally plausible', () => {

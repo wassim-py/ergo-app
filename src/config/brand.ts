@@ -17,7 +17,7 @@ export const BRAND_CONFIG = {
     ar: 'قِوام لهندسة الأثاث المدرسي الإرغونومي',
   },
   domain: 'qawam.io',
-  standardsBadge: 'ISO 5970 · EN 1729 · NA · ADA',
+  standardsBadge: 'ISO 5970 · EN 1729-1/2 · UNESCO/UNICEF · ADA',
   monogram: 'QW',
   palette: {
     cobalt: '#1B3BF5',

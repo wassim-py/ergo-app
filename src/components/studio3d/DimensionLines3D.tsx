@@ -54,8 +54,9 @@ export function DimensionLines3D({ dimensions: d, furnitureType }: Props) {
   const dd = d.deskDepthMm / 1000;
   const utc = d.underDeskThighClearMm / 1000;
 
-  const showChair = furnitureType !== 'TABLE';
-  const showDesk = furnitureType !== 'CHAIR';
+  const showChair = furnitureType !== 'TABLE' && !d.isWheelchairAccessible;
+  const showDesk = furnitureType !== 'CHAIR' || d.isWheelchairAccessible;
+  const deskZ = d.isWheelchairAccessible ? 0.34 : 0.36;
 
   return (
     <group>
@@ -86,31 +87,50 @@ export function DimensionLines3D({ dimensions: d, furnitureType }: Props) {
         <>
           <DimTag
             points={[
-              [dw / 2 + 0.14, 0, 0.36],
-              [dw / 2 + 0.14, dh, 0.36],
+              [dw / 2 + 0.14, 0, deskZ],
+              [dw / 2 + 0.14, dh, deskZ],
             ]}
-            labelPos={[dw / 2 + 0.22, dh / 2, 0.4]}
-            text={`DH ${d.deskHeightMm}mm`}
+            labelPos={[dw / 2 + 0.24, dh / 2, deskZ + 0.04]}
+            text={
+              d.adjustableHeightRangeMm
+                ? `DH ${d.deskHeightMm}mm (${d.adjustableHeightRangeMm[0]}–${d.adjustableHeightRangeMm[1]})`
+                : `DH ${d.deskHeightMm}mm`
+            }
             color="#1B3BF5"
           />
           <DimTag
             points={[
-              [-dw / 2, dh + 0.06, 0.36 + dd / 2],
-              [dw / 2, dh + 0.06, 0.36 + dd / 2],
+              [-dw / 2, dh + 0.06, deskZ + dd / 2],
+              [dw / 2, dh + 0.06, deskZ + dd / 2],
             ]}
-            labelPos={[0, dh + 0.09, 0.36 + dd / 2]}
-            text={`DW ${d.deskWidthMm}mm`}
+            labelPos={[0, dh + 0.09, deskZ + dd / 2]}
+            text={
+              d.wheelchairAccessWidthMm
+                ? `DW ${d.deskWidthMm}mm · Cw ${d.wheelchairAccessWidthMm}mm`
+                : `DW ${d.deskWidthMm}mm`
+            }
             color="#1B3BF5"
           />
           <DimTag
             points={[
-              [-dw / 2 - 0.14, 0, 0.36],
-              [-dw / 2 - 0.14, utc, 0.36],
+              [-dw / 2 - 0.14, 0, deskZ],
+              [-dw / 2 - 0.14, utc, deskZ],
             ]}
-            labelPos={[-dw / 2 - 0.22, utc / 2, 0.36]}
+            labelPos={[-dw / 2 - 0.24, utc / 2, deskZ]}
             text={`UTC ${d.underDeskThighClearMm}mm`}
             color="#C93B14"
           />
+          {d.isWheelchairAccessible && d.ergonomicCutoutWidthMm && d.ergonomicCutoutDepthMm && (
+            <DimTag
+              points={[
+                [-d.ergonomicCutoutWidthMm / 2000, dh + 0.04, deskZ - dd / 2],
+                [d.ergonomicCutoutWidthMm / 2000, dh + 0.04, deskZ - dd / 2],
+              ]}
+              labelPos={[0, dh + 0.09, deskZ - dd / 2 - 0.04]}
+              text={`Cutout ${d.ergonomicCutoutWidthMm}×${d.ergonomicCutoutDepthMm}mm`}
+              color="#0E7C5F"
+            />
+          )}
         </>
       )}
     </group>

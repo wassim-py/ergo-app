@@ -17,6 +17,7 @@ const LANDMARK_META: Partial<
   >
 > = {
   stature: { rule: 'EN 1729 Size Mark', labelEn: 'Standing Stature', labelAr: 'الطول الكلي (القامة)' },
+  weightKg: { rule: 'EN 1729-2 Structural Load & Material', labelEn: 'Body Weight (kg)', labelAr: 'وزن التلميذ (كغ)' },
   sittingHeight: { rule: 'Trunk & Spine Envelope', labelEn: 'Sitting Height', labelAr: 'طول الجلوس' },
   poplitealHeight: { rule: 'R01 Seat Height (SH)', labelEn: 'Popliteal Height', labelAr: 'ارتفاع المأبض' },
   buttockPoplitealLen: { rule: 'R02 Seat Depth (SD)', labelEn: 'Buttock–Popliteal', labelAr: 'طول الأرداف–المأبض' },
@@ -46,7 +47,7 @@ export function AnatomicalBodyMap({ activeField, onSelectField, values, locale }
           <div className="text-xs font-mono text-cad">{meta.rule}</div>
         </div>
         <div className="px-2.5 py-1 rounded-lg bg-ergo-soft text-ergo font-mono text-sm font-bold tabular-nums">
-          {values[activeField] || '—'} cm
+          {values[activeField] || '—'} {activeField === 'weightKg' ? 'kg' : 'cm'}
         </div>
       </div>
 
@@ -164,6 +165,7 @@ export function AnatomicalBodyMap({ activeField, onSelectField, values, locale }
         {(
           [
             ['stature', 'Stature'],
+            ['weightKg', 'Weight (kg)'],
             ['poplitealHeight', 'Popliteal'],
             ['buttockPoplitealLen', 'BPL'],
             ['sittingElbowHeight', 'Elbow'],

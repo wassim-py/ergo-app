@@ -8,15 +8,18 @@ import {
 import {
   computeFurnitureDimensions,
   DEFAULT_ERGONOMIC_RULES,
+  type AdaptiveOptions,
   type ErgonomicRuleConfig,
   type FurnitureType,
   type SizingMode,
 } from '@/lib/ergonomics/equations';
 import {
   buildClassroomSeatingMap,
+  computeEn1729Distribution,
   computeSmlTierAllocation,
   evaluateCohortMismatch,
 } from '@/lib/ergonomics/accommodation';
+import { computeStructuralMaterialSpec } from '@/lib/ergonomics/materials';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,7 +57,9 @@ export async function POST(req: NextRequest) {
     const customRules = Array.isArray(body.rules)
       ? (body.rules as ErgonomicRuleConfig[])
       : DEFAULT_ERGONOMIC_RULES;
+    const adaptiveOptions = body.adaptiveOptions as AdaptiveOptions | undefined;
 
+    const cohortStage = cohort.stage as Stage;
     const normalizedStudents = cohort.students.map((s) =>
       validateAndNormalizeStudent(
         {
@@ -82,8 +87,12 @@ export async function POST(req: NextRequest) {
           elbowToElbowBreadth: s.elbowToElbowBreadth,
           sittingShoulderHeight: s.sittingShoulderHeight,
           buttockKneeLength: s.buttockKneeLength,
+          wheelchairSeatHeight: (s as { wheelchairSeatHeight?: number | null }).wheelchairSeatHeight ?? null,
+          wheelchairArmrestHeight: (s as { wheelchairArmrestHeight?: number | null }).wheelchairArmrestHeight ?? null,
+          wheelchairWidth: (s as { wheelchairWidth?: number | null }).wheelchairWidth ?? null,
+          forwardReach: (s as { forwardReach?: number | null }).forwardReach ?? null,
         },
-        cohort.stage as Stage
+        cohortStage
       )
     );
 
@@ -91,16 +100,27 @@ export async function POST(req: NextRequest) {
       normalizedStudents,
       furnitureType,
       customRules,
-      inclusiveVariant
+      inclusiveVariant,
+      adaptiveOptions
     );
     const mismatch = evaluateCohortMismatch(normalizedStudents, dims);
     const sml = computeSmlTierAllocation(normalizedStudents, furnitureType, customRules);
+    const en1729 = computeEn1729Distribution(normalizedStudents, furnitureType, customRules);
+    const materialSpec = computeStructuralMaterialSpec(
+      normalizedStudents,
+      cohortStage,
+      inclusiveVariant,
+      dims
+    );
+
     const prefix = `${cohort.wilayaCode}${cohort.classroomLabel.replace(/[^A-Z0-9]/gi, '').slice(0, 4).toUpperCase()}`;
     const seatingMap = buildClassroomSeatingMap(normalizedStudents, prefix);
 
     const effectiveAcc =
       sizingMode === 'SML_3TIER'
         ? sml.combinedAccommodationRate
+        : sizingMode === 'EN1729'
+        ? en1729.combinedAccommodationRate
         : sizingMode === 'ADJUSTABLE'
         ? mismatch.adjustableAccommodationRate
         : mismatch.accommodationRate;
@@ -112,7 +132,12 @@ export async function POST(req: NextRequest) {
         furnitureType,
         sizingMode,
         inclusiveVariant,
-        dimensionsJson: JSON.stringify({ primary: dims, tiers: sml.tiers }),
+        dimensionsJson: JSON.stringify({
+          primary: dims,
+          tiers: sml.tiers,
+          materialSpec,
+          en1729Distribution: en1729,
+        }),
         accommodationRate: effectiveAcc,
         mismatchBreakdownJson: JSON.stringify(mismatch),
         seatingMapJson: JSON.stringify(seatingMap),

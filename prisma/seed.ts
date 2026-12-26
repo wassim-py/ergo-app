@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import {
+  estimateExpectedWeightKg,
   validateAndNormalizeStudent,
   type SpecialNeedsProfile,
   type Stage,
@@ -13,9 +14,11 @@ import {
 } from '../src/lib/ergonomics/equations';
 import {
   buildClassroomSeatingMap,
+  computeEn1729Distribution,
   computeSmlTierAllocation,
   evaluateCohortMismatch,
 } from '../src/lib/ergonomics/accommodation';
+import { computeStructuralMaterialSpec } from '../src/lib/ergonomics/materials';
 
 function loadEnvIfNeeded() {
   if (process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL) return;
@@ -56,49 +59,63 @@ function buildCohortStudents(
   seedNum: number
 ) {
   const rand = seededRand(seedNum);
-  const baseAge = stage === 'PRIMARY' ? 8.8 : stage === 'MIDDLE' ? 12.8 : 16.5;
-  const baseStature = stage === 'PRIMARY' ? 132 : stage === 'MIDDLE' ? 154 : 169;
-  const spread = stage === 'PRIMARY' ? 14 : stage === 'MIDDLE' ? 16 : 15;
-
-  const specialPool: SpecialNeedsProfile[] = [
-    'NONE',
-    'NONE',
-    'NONE',
-    'NONE',
-    'NONE',
-    'NONE',
-    'NONE',
-    'NONE',
-    'NONE',
-    'NONE',
-    'NONE',
-    'ADHD',
-    'LUMBAR',
-    'LOW_VISION',
-    'WHEELCHAIR',
-  ];
+  const stageParams: Record<
+    Stage,
+    { baseAge: number; ageSpread: number; baseStature: number; spread: number; minS: number; maxS: number }
+  > = {
+    KINDERGARTEN: { baseAge: 4.5, ageSpread: 1.4, baseStature: 105, spread: 10, minS: 88, maxS: 120 },
+    PRIMARY: { baseAge: 8.8, ageSpread: 2.2, baseStature: 132, spread: 14, minS: 108, maxS: 156 },
+    MIDDLE: { baseAge: 12.8, ageSpread: 2.0, baseStature: 154, spread: 16, minS: 132, maxS: 178 },
+    SECONDARY: { baseAge: 16.5, ageSpread: 1.8, baseStature: 169, spread: 15, minS: 148, maxS: 194 },
+    UNIVERSITY: { baseAge: 20.2, ageSpread: 2.6, baseStature: 174, spread: 16, minS: 154, maxS: 200 },
+  };
+  const sp = stageParams[stage];
 
   return Array.from({ length: count }, (_, idx) => {
     const sex = idx % 2 === 0 ? 'F' : 'M';
-    const sexBias = sex === 'M' ? (stage === 'SECONDARY' ? 5.5 : 1.5) : 0;
+    const sexBias =
+      sex === 'M'
+        ? stage === 'SECONDARY' || stage === 'UNIVERSITY'
+          ? 6.0
+          : stage === 'KINDERGARTEN'
+          ? 0.8
+          : 1.5
+        : 0;
     const u1 = Math.max(0.0001, rand());
     const u2 = rand();
     // Box-Muller normal approximation
     const z = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
     const stature = Number(
-      Math.max(108, Math.min(194, baseStature + sexBias + z * (spread / 2.2))).toFixed(1)
+      Math.max(sp.minS, Math.min(sp.maxS, sp.baseStature + sexBias + z * (sp.spread / 2.2))).toFixed(1)
     );
-    const age = Number((baseAge + (rand() - 0.5) * 2.2).toFixed(1));
+    const age = Number(
+      Math.max(3.2, sp.baseAge + (rand() - 0.5) * sp.ageSpread).toFixed(1)
+    );
     const popliteal = Number((stature * (0.258 + (rand() - 0.5) * 0.016)).toFixed(1));
     const sittingH = Number((stature * (0.524 + (rand() - 0.5) * 0.014)).toFixed(1));
     const bpl = Number((stature * (0.272 + (rand() - 0.5) * 0.015)).toFixed(1));
     const elbowH = Number((stature * (0.146 + (rand() - 0.5) * 0.016)).toFixed(1));
-    const hipB = Number((stature * (0.205 + (sex === 'F' ? 0.01 : 0) + (rand() - 0.5) * 0.018)).toFixed(1));
+    const hipB = Number(
+      (stature * (0.205 + (sex === 'F' ? 0.01 : 0) + (rand() - 0.5) * 0.018)).toFixed(1)
+    );
     const thighT = Number((stature * (0.088 + (rand() - 0.5) * 0.012)).toFixed(1));
-    const kneeH = Number((popliteal + 8.1 + (rand() - 0.5) * 1.1).toFixed(1));
+    const kneeH = Number((popliteal + (stage === 'KINDERGARTEN' ? 6.2 : 8.1) + (rand() - 0.5) * 1.1).toFixed(1));
 
-    const specialNeedsProfile =
-      idx === count - 1 ? 'ADHD' : idx === 3 ? 'LOW_VISION' : specialPool[idx % specialPool.length] === 'NONE' ? 'NONE' : 'NONE';
+    // Realistic weight with slight natural variance per student
+    const baseW = estimateExpectedWeightKg(stature, stage);
+    const weightKg = Number(Math.max(12, baseW * (0.9 + rand() * 0.24)).toFixed(1));
+
+    // Realistic UNESCO/UNICEF inclusive student profiles across every classroom
+    let specialNeedsProfile: SpecialNeedsProfile = 'NONE';
+    if (idx === 1) specialNeedsProfile = 'WHEELCHAIR';
+    else if (idx === 3) specialNeedsProfile = 'LOW_VISION';
+    else if (idx === 6) specialNeedsProfile = 'MOTOR_SUPPORT';
+    else if (idx === count - 1) specialNeedsProfile = 'ADHD';
+    else if (idx === count - 4 && stage !== 'KINDERGARTEN') specialNeedsProfile = 'LUMBAR';
+
+    const isWc = specialNeedsProfile === 'WHEELCHAIR';
+    const wcScale =
+      stage === 'KINDERGARTEN' ? 0.78 : stage === 'PRIMARY' ? 0.92 : stage === 'MIDDLE' ? 0.98 : 1.04;
 
     const norm = validateAndNormalizeStudent(
       {
@@ -108,6 +125,7 @@ function buildCohortStudents(
         specialNeedsProfile,
         captureMethod: idx % 5 === 0 ? 'EXCEL' : 'MANUAL',
         stature,
+        weightKg,
         sittingHeight: sittingH,
         poplitealHeight: popliteal,
         buttockPoplitealLen: bpl,
@@ -115,6 +133,10 @@ function buildCohortStudents(
         hipBreadthSit: hipB,
         thighThickness: thighT,
         kneeHeightSit: kneeH,
+        wheelchairSeatHeight: isWc ? Number((46 * wcScale).toFixed(1)) : null,
+        wheelchairArmrestHeight: isWc ? Number((66 * wcScale).toFixed(1)) : null,
+        wheelchairWidth: isWc ? Number((63 * wcScale).toFixed(1)) : null,
+        forwardReach: isWc ? Number((42 * wcScale).toFixed(1)) : null,
       },
       stage
     );
@@ -143,6 +165,10 @@ function buildCohortStudents(
       elbowToElbowBreadth: norm.elbowToElbowBreadth,
       sittingShoulderHeight: norm.sittingShoulderHeight,
       buttockKneeLength: norm.buttockKneeLength,
+      wheelchairSeatHeight: norm.wheelchairSeatHeight,
+      wheelchairArmrestHeight: norm.wheelchairArmrestHeight,
+      wheelchairWidth: norm.wheelchairWidth,
+      forwardReach: norm.forwardReach,
       hasOutlierWarning: norm.hasOutlierWarning,
       outlierNotes: norm.outlierNotes.join('; '),
       normalized: norm,
@@ -200,8 +226,8 @@ async function main() {
 
   const defaultRuleProfile = await prisma.ergonomicRuleProfile.create({
     data: {
-      name: 'ISO 5970 & EN 1729 Standard Profile',
-      standardRef: 'ISO 5970 / EN 1729-1 / NA',
+      name: 'ISO 5970 & EN 1729-1/2 Inclusive Standard Profile',
+      standardRef: 'ISO 5970 / EN 1729-1/2 / UNESCO-UNICEF / ADA',
       rulesJson: JSON.stringify(DEFAULT_ERGONOMIC_RULES),
       isDefault: true,
     },
@@ -221,7 +247,20 @@ async function main() {
     seed: number;
   }[] = [
     {
-      name: 'Jijel Primary — 4AP Classroom A',
+      name: 'Tlemcen Kindergarten — Early Years Pilot',
+      nameAr: 'روضة البراعم النموذجية — تلمسان (تحضيري)',
+      wilayaCode: '13',
+      wilayaName: 'Tlemcen',
+      schoolName: 'Jardin d\'Enfants El Baraem Tlemcen',
+      stage: 'KINDERGARTEN',
+      classroomLabel: 'KG-A',
+      sittingMinutes: 30,
+      prefix: 'TLM',
+      count: 20,
+      seed: 1300,
+    },
+    {
+      name: 'Jijel Primary — 4AP Inclusive Classroom A',
       nameAr: 'ابتدائية الشهيد بن بلعيد — جيجل (4 ابتدائي أ)',
       wilayaCode: '18',
       wilayaName: 'Jijel',
@@ -298,11 +337,27 @@ async function main() {
       count: 28,
       seed: 3006,
     },
+    {
+      name: 'Béjaïa University — Ergonomics Studio L1',
+      nameAr: 'جامعة عبد الرحمان ميرة — بجاية (مدرج السنة الأولى)',
+      wilayaCode: '06',
+      wilayaName: 'Béjaïa',
+      schoolName: 'Université Abderrahmane Mira Béjaïa',
+      stage: 'UNIVERSITY',
+      classroomLabel: 'L1-ERG',
+      sittingMinutes: 60,
+      prefix: 'BJA',
+      count: 24,
+      seed: 6007,
+    },
   ];
+
+  let totalStudents = 0;
 
   for (let cIdx = 0; cIdx < cohortConfigs.length; cIdx++) {
     const cfg = cohortConfigs[cIdx];
     const generated = buildCohortStudents(cfg.prefix, cfg.count, cfg.stage, cfg.seed);
+    totalStudents += generated.length;
 
     const cohort = await prisma.cohort.create({
       data: {
@@ -325,24 +380,77 @@ async function main() {
     const dims = computeFurnitureDimensions(normalizedList, 'SET', DEFAULT_ERGONOMIC_RULES);
     const mismatch = evaluateCohortMismatch(normalizedList, dims);
     const sml = computeSmlTierAllocation(normalizedList, 'SET', DEFAULT_ERGONOMIC_RULES);
+    const en1729Dist = computeEn1729Distribution(normalizedList, 'SET', DEFAULT_ERGONOMIC_RULES);
+    const materialSpec = computeStructuralMaterialSpec(normalizedList, cfg.stage, 'NONE', dims);
     const seatingMap = buildClassroomSeatingMap(normalizedList, cfg.prefix);
 
     const design = await prisma.furnitureDesign.create({
       data: {
         cohortId: cohort.id,
         ruleProfileId: defaultRuleProfile.id,
-        title: `${cfg.wilayaName} ${cfg.classroomLabel} — S/M/L & Set Spec`,
+        title: `${cfg.wilayaName} ${cfg.classroomLabel} — S/M/L & EN 1729 Spec`,
         furnitureType: 'SET',
         sizingMode: 'SML_3TIER',
         inclusiveVariant: 'NONE',
-        dimensionsJson: JSON.stringify({ primary: dims, tiers: sml.tiers }),
+        dimensionsJson: JSON.stringify({
+          primary: dims,
+          tiers: sml.tiers,
+          materialSpec,
+          en1729Distribution: en1729Dist,
+        }),
         accommodationRate: sml.combinedAccommodationRate,
         mismatchBreakdownJson: JSON.stringify(mismatch),
         seatingMapJson: JSON.stringify(seatingMap),
       },
     });
 
-    // Create traceable QR chair assets for first 12 seats of each primary/middle cohort
+    // Also seed a dedicated Wheelchair ADA Inclusive Spec for Jijel Primary so Factory showcases cutout CAD immediately
+    if (cfg.prefix === 'JIL') {
+      const wcDims = computeFurnitureDimensions(
+        normalizedList,
+        'TABLE',
+        DEFAULT_ERGONOMIC_RULES,
+        'WHEELCHAIR',
+        { hasErgonomicCutout: true, hasTiltableTop: true, deskTiltDeg: 12 }
+      );
+      const wcMaterial = computeStructuralMaterialSpec(normalizedList, cfg.stage, 'WHEELCHAIR', wcDims);
+      const wcDesign = await prisma.furnitureDesign.create({
+        data: {
+          cohortId: cohort.id,
+          ruleProfileId: defaultRuleProfile.id,
+          title: `${cfg.wilayaName} ${cfg.classroomLabel} — Wheelchair ADA Adaptive Desk`,
+          furnitureType: 'TABLE',
+          sizingMode: 'ADJUSTABLE',
+          inclusiveVariant: 'WHEELCHAIR',
+          dimensionsJson: JSON.stringify({
+            primary: wcDims,
+            tiers: sml.tiers,
+            materialSpec: wcMaterial,
+            en1729Distribution: en1729Dist,
+          }),
+          accommodationRate: 100,
+          mismatchBreakdownJson: JSON.stringify(mismatch),
+          seatingMapJson: JSON.stringify(seatingMap),
+        },
+      });
+      await prisma.complianceCertificate.create({
+        data: {
+          certCode: 'QWM-DZ-18-2026-INC1',
+          designId: wcDesign.id,
+          issuedToFactory: 'Atlas School Wood & Steel Co.',
+          standardsJson: JSON.stringify([
+            'ISO 5970:1979',
+            'EN 1729-1:2015',
+            'EN 1729-2:2015 (Structural Load)',
+            'UNESCO/UNICEF Inclusive Classroom',
+            'ADA Accessibility Standards',
+          ]),
+          status: 'VALID',
+        },
+      });
+    }
+
+    // Create traceable QR chair assets for first 12 seats of each cohort
     const createdAssets = [];
     for (const slot of seatingMap.slice(0, 12)) {
       const asset = await prisma.chairAsset.create({
@@ -358,14 +466,20 @@ async function main() {
       createdAssets.push(asset);
     }
 
-    // Issue Compliance Certificate for first 3 cohorts
-    if (cIdx < 3) {
+    // Issue Compliance Certificate for first 4 cohorts
+    if (cIdx < 4) {
       await prisma.complianceCertificate.create({
         data: {
           certCode: `QWM-DZ-${cfg.wilayaCode}-2026-0${cIdx + 1}`,
           designId: design.id,
           issuedToFactory: 'Atlas School Wood & Steel Co.',
-          standardsJson: JSON.stringify(['ISO 5970:1979', 'EN 1729-1:2015', 'NA-DZ-EDU']),
+          standardsJson: JSON.stringify([
+            'ISO 5970:1979',
+            'EN 1729-1:2015',
+            'EN 1729-2:2015 (Structural Load)',
+            'NA-DZ-EDU',
+            'UNESCO/UNICEF Inclusive Classroom',
+          ]),
           status: 'VALID',
         },
       });
@@ -373,9 +487,33 @@ async function main() {
 
     // Seed 90-day comfort survey responses
     const surveySamples = [
-      { respondentType: 'TEACHER', backPainScore: 1, footContactOk: true, deskHeightFeel: 'COMFORTABLE', defectReported: false, notes: 'Students maintain upright posture through 45-min block.' },
-      { respondentType: 'STUDENT', backPainScore: 2, footContactOk: true, deskHeightFeel: 'COMFORTABLE', defectReported: false, notes: 'Easy reach to desktop; no knee collision.' },
-      { respondentType: 'TEACHER', backPainScore: cIdx === 1 ? 3 : 1, footContactOk: cIdx !== 1, deskHeightFeel: cIdx === 1 ? 'TOO_HIGH' : 'COMFORTABLE', defectReported: false, notes: cIdx === 1 ? 'Two taller pupils need Size L swap.' : 'Size S/M/L QR labels helped fast seating.' },
+      {
+        respondentType: 'TEACHER',
+        backPainScore: 1,
+        footContactOk: true,
+        deskHeightFeel: 'COMFORTABLE',
+        defectReported: false,
+        notes: 'Students maintain upright posture; wheelchair front-row station integrates seamlessly.',
+      },
+      {
+        respondentType: 'STUDENT',
+        backPainScore: 2,
+        footContactOk: true,
+        deskHeightFeel: 'COMFORTABLE',
+        defectReported: false,
+        notes: 'Easy reach to desktop; no knee collision and comfortable backrest.',
+      },
+      {
+        respondentType: 'TEACHER',
+        backPainScore: cIdx === 2 ? 3 : 1,
+        footContactOk: cIdx !== 2,
+        deskHeightFeel: cIdx === 2 ? 'TOO_HIGH' : 'COMFORTABLE',
+        defectReported: false,
+        notes:
+          cIdx === 2
+            ? 'Two taller pupils need Size L swap; EN 1729 labels made sorting fast.'
+            : 'Weight-matched lightweight chairs easy for pupils to rearrange safely.',
+      },
     ];
     for (let sIdx = 0; sIdx < surveySamples.length; sIdx++) {
       await prisma.comfortSurveyResponse.create({
@@ -388,7 +526,9 @@ async function main() {
     }
   }
 
-  console.log('Seed completed: 3 roles, 6 cohorts, 176 students, 6 designs, QR assets, certificates & surveys.');
+  console.log(
+    `Seed completed: 3 roles, ${cohortConfigs.length} cohorts (KG to Univ), ${totalStudents} students (with Wheelchair/Motor/Vision/ADHD), 9 designs, QR assets, certificates & surveys.`
+  );
 }
 
 main()

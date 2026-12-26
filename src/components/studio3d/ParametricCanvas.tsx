@@ -12,6 +12,7 @@ import {
   type TimberFinish,
 } from './ParametricChairMesh';
 import { ParametricDeskMesh } from './ParametricDeskMesh';
+import { ParametricWheelchairMesh } from './ParametricWheelchairMesh';
 import { SeatedStudentMannequin } from './SeatedStudentMannequin';
 import { DimensionLines3D } from './DimensionLines3D';
 
@@ -72,6 +73,7 @@ interface Props {
   tierAccentHex?: string;
   autoRotate?: boolean;
   darkStage?: boolean;
+  steelTubeDiaMm?: number;
 }
 
 export default function ParametricCanvas({
@@ -86,11 +88,13 @@ export default function ParametricCanvas({
   tierAccentHex = '#1B3BF5',
   autoRotate = false,
   darkStage = false,
+  steelTubeDiaMm = 28,
 }: Props) {
   const isDouble = furnitureType === 'DOUBLE_DESK';
+  const isWheelchair = dimensions.isWheelchairAccessible;
   const showChair = furnitureType !== 'TABLE';
-  const showDesk = furnitureType !== 'CHAIR';
-  const deskZ = showChair ? 0.36 : 0;
+  const showDesk = furnitureType !== 'CHAIR' || isWheelchair;
+  const deskZ = showChair || isWheelchair ? (isWheelchair ? 0.34 : 0.36) : 0;
 
   const isTechStage = darkStage || renderMode === 'XRAY' || renderMode === 'WIREFRAME';
   const stageBg = isTechStage ? '#0A0D14' : '#ECEFF5';
@@ -133,17 +137,26 @@ export default function ParametricCanvas({
           blur={1.8}
         />
 
-        {showChair && !isDouble && (
+        {isWheelchair && (
+          <ParametricWheelchairMesh
+            dimensions={dimensions}
+            renderMode={renderMode}
+            positionZ={-0.08}
+          />
+        )}
+
+        {!isWheelchair && showChair && !isDouble && (
           <ParametricChairMesh
             dimensions={dimensions}
             finish={finish}
             renderMode={renderMode}
             positionZ={0}
             tierAccentHex={tierAccentHex}
+            steelTubeDiaMm={steelTubeDiaMm}
           />
         )}
 
-        {showChair && isDouble && (
+        {!isWheelchair && showChair && isDouble && (
           <>
             <ParametricChairMesh
               dimensions={dimensions}
@@ -152,6 +165,7 @@ export default function ParametricCanvas({
               positionX={-dimensions.deskWidthMm / 4000}
               positionZ={0}
               tierAccentHex={tierAccentHex}
+              steelTubeDiaMm={steelTubeDiaMm}
             />
             <ParametricChairMesh
               dimensions={dimensions}
@@ -160,6 +174,7 @@ export default function ParametricCanvas({
               positionX={dimensions.deskWidthMm / 4000}
               positionZ={0}
               tierAccentHex={tierAccentHex}
+              steelTubeDiaMm={steelTubeDiaMm}
             />
           </>
         )}
@@ -171,6 +186,7 @@ export default function ParametricCanvas({
             finish={finish}
             renderMode={renderMode}
             positionZ={deskZ}
+            steelTubeDiaMm={steelTubeDiaMm}
           />
         )}
 
@@ -179,8 +195,8 @@ export default function ParametricCanvas({
             student={mannequinStudent}
             dimensions={dimensions}
             renderMode={renderMode}
-            chairX={isDouble ? -dimensions.deskWidthMm / 4000 : 0}
-            chairZ={0}
+            chairX={!isWheelchair && isDouble ? -dimensions.deskWidthMm / 4000 : 0}
+            chairZ={isWheelchair ? -0.06 : 0}
             deskZ={deskZ}
           />
         )}

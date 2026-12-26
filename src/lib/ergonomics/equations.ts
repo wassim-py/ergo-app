@@ -1,5 +1,13 @@
-import type { NormalizedStudentRecord, SpecialNeedsProfile } from '../anthropometry/validation';
+import type {
+  NormalizedStudentRecord,
+  SpecialNeedsProfile,
+  Stage,
+} from '../anthropometry/validation';
 import { computeVariableStats, extractCohortVariableValues } from '../statistics/descriptive';
+import {
+  computeStructuralMaterialSpec,
+  type StructuralMaterialSpec,
+} from './materials';
 
 export type FurnitureType = 'CHAIR' | 'TABLE' | 'SET' | 'SINGLE_DESK' | 'DOUBLE_DESK';
 export type SizingMode = 'CUSTOM' | 'SML_3TIER' | 'ADJUSTABLE' | 'EN1729';
@@ -19,6 +27,19 @@ export interface ErgonomicRuleConfig {
   unit: 'mm' | 'deg';
 }
 
+export interface AdaptiveOptions {
+  wheelchairSeatHeightCm?: number | null;
+  wheelchairArmrestHeightCm?: number | null;
+  wheelchairWidthCm?: number | null;
+  forwardReachCm?: number | null;
+  hasErgonomicCutout?: boolean;
+  hasTiltableTop?: boolean;
+  deskTiltDeg?: number;
+  hasAdjustableFootrest?: boolean;
+  hasHeadrestAndHarness?: boolean;
+  hasActiveWobbleSeat?: boolean;
+}
+
 export interface ComputedDimensionsMm {
   seatHeightMm: number;          // Rule 1 (SH)
   seatDepthMm: number;           // Rule 2 (SD)
@@ -34,12 +55,32 @@ export interface ComputedDimensionsMm {
   deskWidthMm: number;           // Rule 12a (DW)
   deskDepthMm: number;           // Rule 12b (DD)
   apronMaxThicknessMm: number;   // DH - UTC
-  // Metadata flags for Inclusive variants
+  // Metadata flags for Inclusive variants (UNESCO / UNICEF / ADA / EN 1729-2)
   lumbarBolsterHeightMm: number | null;
   hasSwingingFootrest: boolean;
   isMatteHighContrast: boolean;
   deskTiltDeg: number;
   isWheelchairAccessible: boolean;
+  // Extended Inclusive / Adaptive Parameters (Claim 5 & Universal Design Matrix)
+  wheelchairAccessWidthMm: number | null;
+  wheelchairKneeDepthMm: number | null;
+  wheelchairSeatHeightMm: number | null;
+  wheelchairArmrestHeightMm: number | null;
+  wheelchairWidthMm: number | null;
+  ergonomicCutoutWidthMm: number | null;
+  ergonomicCutoutDepthMm: number | null;
+  adjustableHeightRangeMm: [number, number] | null;
+  hasLateralThoracicSupport: boolean;
+  armrestHeightMm: number | null;
+  hasSafetyHarness: boolean;
+  hasHeadrest: boolean;
+  hasAdjustableFootrest: boolean;
+  hasTactileAntiSlipLip: boolean;
+  hasReadingBookStand: boolean;
+  readingStandAngleDeg: number;
+  edgeContrastLrvMin: number | null;
+  hasActiveWobbleSeat: boolean;
+  hasFootFidgetBand: boolean;
 }
 
 export const DEFAULT_ERGONOMIC_RULES: ErgonomicRuleConfig[] = [
@@ -207,13 +248,14 @@ function getRule(rules: ErgonomicRuleConfig[], id: string): ErgonomicRuleConfig 
 
 /**
  * Computes the 12 ergonomic furniture dimensions (mm / deg) from a student cohort
- * and optional customized rule profile + special-needs override.
+ * and optional customized rule profile + special-needs adaptive overrides.
  */
 export function computeFurnitureDimensions(
   students: NormalizedStudentRecord[],
   furnitureType: FurnitureType,
   rules: ErgonomicRuleConfig[] = DEFAULT_ERGONOMIC_RULES,
-  inclusiveVariant: SpecialNeedsProfile = 'NONE'
+  inclusiveVariant: SpecialNeedsProfile = 'NONE',
+  adaptiveOptions?: AdaptiveOptions
 ): ComputedDimensionsMm {
   const safeStudents = students.length > 0 ? students : [];
 
@@ -244,7 +286,9 @@ export function computeFurnitureDimensions(
   let backrestAngleDeg = r6.offsetMm;
 
   const phMm = valMm('poplitealHeight', r1.targetPercentile, 36);
-  let seatHeightMm = Math.round((phMm * r1.multiplier + r1.offsetMm) * Math.cos((seatAngleDeg * Math.PI) / 180));
+  let seatHeightMm = Math.round(
+    (phMm * r1.multiplier + r1.offsetMm) * Math.cos((seatAngleDeg * Math.PI) / 180)
+  );
 
   const bplMm = valMm('buttockPoplitealLen', r2.targetPercentile, 38);
   const seatDepthMm = Math.round(bplMm * r2.multiplier + r2.offsetMm);
@@ -270,35 +314,114 @@ export function computeFurnitureDimensions(
   }
 
   const bklMm = valMm('buttockKneeLength', r11.targetPercentile, 49);
-  const underDeskKneeDepthMm = Math.round(Math.max(420, bklMm * r11.multiplier - seatDepthMm + r11.offsetMm));
+  let underDeskKneeDepthMm = Math.round(
+    Math.max(420, bklMm * r11.multiplier - seatDepthMm + r11.offsetMm)
+  );
 
   const eebMm = valMm('elbowToElbowBreadth', r12.targetPercentile, 42);
   const falMm = valMm('forearmLength', r12.targetPercentile, 38);
   const deskMult = furnitureType === 'DOUBLE_DESK' ? 2 : 1;
   let deskWidthMm = Math.round(deskMult * Math.max(600, eebMm * r12.multiplier + r12.offsetMm));
-  const deskDepthMm = Math.round(Math.max(450, falMm * 1.25));
+  let deskDepthMm = Math.round(Math.max(450, falMm * 1.25));
 
-  // Apply Special-Needs Overrides (Module M4)
+  // Inclusive / Adaptive defaults (UNESCO / UNICEF / ADA / EN 1729-2)
   let lumbarBolsterHeightMm: number | null = null;
   let hasSwingingFootrest = false;
   let isMatteHighContrast = false;
   let deskTiltDeg = 0;
   let isWheelchairAccessible = false;
 
+  let wheelchairAccessWidthMm: number | null = null;
+  let wheelchairKneeDepthMm: number | null = null;
+  let wheelchairSeatHeightMm: number | null = null;
+  let wheelchairArmrestHeightMm: number | null = null;
+  let wheelchairWidthMm: number | null = null;
+  let ergonomicCutoutWidthMm: number | null = null;
+  let ergonomicCutoutDepthMm: number | null = null;
+  let adjustableHeightRangeMm: [number, number] | null = null;
+  let hasLateralThoracicSupport = false;
+  let armrestHeightMm: number | null = null;
+  let hasSafetyHarness = false;
+  let hasHeadrest = false;
+  let hasAdjustableFootrest = false;
+  let hasTactileAntiSlipLip = false;
+  let hasReadingBookStand = false;
+  let readingStandAngleDeg = 0;
+  let edgeContrastLrvMin: number | null = null;
+  let hasActiveWobbleSeat = false;
+  let hasFootFidgetBand = false;
+
+  // Pull measured wheelchair defaults from any wheelchair student in cohort if not overridden
+  const cohortWcStudent = safeStudents.find(
+    (s) =>
+      s.specialNeedsProfile === 'WHEELCHAIR' ||
+      s.wheelchairArmrestHeight !== null ||
+      s.wheelchairWidth !== null
+  );
+
   if (inclusiveVariant === 'WHEELCHAIR') {
     isWheelchairAccessible = true;
-    deskHeightMm = Math.max(750, deskHeightMm);
-    underDeskThighClearMm = Math.max(700, deskHeightMm - 30);
-    deskWidthMm = Math.max(850, deskWidthMm);
+    const wcSeatCm =
+      adaptiveOptions?.wheelchairSeatHeightCm ?? cohortWcStudent?.wheelchairSeatHeight ?? 48;
+    const wcArmCm =
+      adaptiveOptions?.wheelchairArmrestHeightCm ?? cohortWcStudent?.wheelchairArmrestHeight ?? 68;
+    const wcWidthCm =
+      adaptiveOptions?.wheelchairWidthCm ?? cohortWcStudent?.wheelchairWidth ?? 65;
+    const reachCm = adaptiveOptions?.forwardReachCm ?? cohortWcStudent?.forwardReach ?? 42;
+
+    wheelchairSeatHeightMm = Math.round(wcSeatCm * 10);
+    wheelchairArmrestHeightMm = Math.round(wcArmCm * 10);
+    wheelchairWidthMm = Math.round(wcWidthCm * 10);
+
+    // Claim 5 & ADA / UNICEF: open knee clearance width >= 780 mm, depth >= 500 mm, under-clearance >= 700 mm
+    wheelchairAccessWidthMm = Math.max(780, wheelchairWidthMm + 130);
+    wheelchairKneeDepthMm = Math.max(500, Math.round(reachCm * 10 + 100));
+    underDeskKneeDepthMm = Math.max(underDeskKneeDepthMm, wheelchairKneeDepthMm);
+
+    underDeskThighClearMm = Math.max(700, wheelchairArmrestHeightMm + 25);
+    deskHeightMm = Math.max(750, Math.min(850, underDeskThighClearMm + 40));
+    deskWidthMm = Math.max(850, wheelchairAccessWidthMm + 90);
+    deskDepthMm = Math.max(600, Math.min(760, Math.round(reachCm * 10 + 200)));
     seatHeightMm = Math.min(seatHeightMm, 440);
+    adjustableHeightRangeMm = [650, 850];
+
+    const cutoutEnabled = adaptiveOptions?.hasErgonomicCutout ?? true;
+    if (cutoutEnabled) {
+      ergonomicCutoutWidthMm = Math.min(Math.round(deskWidthMm * 0.5), 460);
+      ergonomicCutoutDepthMm = 120;
+    }
+
+    const tiltEnabled = adaptiveOptions?.hasTiltableTop ?? true;
+    deskTiltDeg = tiltEnabled ? adaptiveOptions?.deskTiltDeg ?? 12 : 0;
+    hasAdjustableFootrest = adaptiveOptions?.hasAdjustableFootrest ?? false;
+  } else if (inclusiveVariant === 'MOTOR_SUPPORT') {
+    hasLateralThoracicSupport = true;
+    lumbarBolsterHeightMm = Math.round(backrestHeightMm * 0.45);
+    backrestAngleDeg = Math.max(backrestAngleDeg, 105);
+    armrestHeightMm = Math.max(180, Math.min(240, Math.round(sehMm)));
+    hasAdjustableFootrest = adaptiveOptions?.hasAdjustableFootrest ?? true;
+    hasSafetyHarness = adaptiveOptions?.hasHeadrestAndHarness ?? true;
+    hasHeadrest = adaptiveOptions?.hasHeadrestAndHarness ?? true;
+    adjustableHeightRangeMm = [
+      Math.max(380, deskHeightMm - 60),
+      Math.min(850, deskHeightMm + 100),
+    ];
+    const tiltEnabled = adaptiveOptions?.hasTiltableTop ?? true;
+    deskTiltDeg = tiltEnabled ? adaptiveOptions?.deskTiltDeg ?? 15 : 0;
   } else if (inclusiveVariant === 'ADHD') {
     hasSwingingFootrest = true;
+    hasFootFidgetBand = true;
+    hasActiveWobbleSeat = adaptiveOptions?.hasActiveWobbleSeat ?? true;
   } else if (inclusiveVariant === 'LUMBAR') {
     backrestAngleDeg = 110;
     lumbarBolsterHeightMm = Math.round(backrestHeightMm * 0.48);
   } else if (inclusiveVariant === 'LOW_VISION') {
     isMatteHighContrast = true;
-    deskTiltDeg = 12;
+    hasTactileAntiSlipLip = true;
+    hasReadingBookStand = true;
+    readingStandAngleDeg = 22;
+    edgeContrastLrvMin = 30;
+    deskTiltDeg = adaptiveOptions?.deskTiltDeg ?? 12;
   }
 
   const seatDeskDiffMm = deskHeightMm - seatHeightMm;
@@ -324,6 +447,25 @@ export function computeFurnitureDimensions(
     isMatteHighContrast,
     deskTiltDeg,
     isWheelchairAccessible,
+    wheelchairAccessWidthMm,
+    wheelchairKneeDepthMm,
+    wheelchairSeatHeightMm,
+    wheelchairArmrestHeightMm,
+    wheelchairWidthMm,
+    ergonomicCutoutWidthMm,
+    ergonomicCutoutDepthMm,
+    adjustableHeightRangeMm,
+    hasLateralThoracicSupport,
+    armrestHeightMm,
+    hasSafetyHarness,
+    hasHeadrest,
+    hasAdjustableFootrest,
+    hasTactileAntiSlipLip,
+    hasReadingBookStand,
+    readingStandAngleDeg,
+    edgeContrastLrvMin,
+    hasActiveWobbleSeat,
+    hasFootFidgetBand,
   };
 }
 
@@ -333,14 +475,30 @@ export interface HealthMaterialAdvice {
   breakRecommendationAr: string;
   materialsEn: string[];
   materialsAr: string[];
+  materialSpec?: StructuralMaterialSpec;
 }
 
 export function getHealthAndMaterialAdvice(
   sittingMinutes: number,
-  inclusiveVariant: SpecialNeedsProfile
+  inclusiveVariant: SpecialNeedsProfile,
+  stage?: Stage,
+  students?: NormalizedStudentRecord[]
 ): HealthMaterialAdvice {
   const risk: 'LOW' | 'MODERATE' | 'HIGH' =
     sittingMinutes > 45 ? 'HIGH' : sittingMinutes >= 35 ? 'MODERATE' : 'LOW';
+
+  const resolvedStage: Stage = stage ?? 'MIDDLE';
+  const spec = computeStructuralMaterialSpec(students ?? [], resolvedStage, inclusiveVariant);
+
+  const thirdEn =
+    inclusiveVariant === 'LOW_VISION'
+      ? 'Ultra-matte (<10 GU) anti-glare top with ≥30 LRV / 7:1 high-contrast edge band & tactile anti-slip lip'
+      : spec.inclusiveAddonsEn[0] ?? spec.finishSpecEn;
+
+  const thirdAr =
+    inclusiveVariant === 'LOW_VISION'
+      ? 'سطح مطفأ مضاد للانعكاس (<10 GU) مع حافة عالية التباين (≥30 LRV / WCAG) وحافة مانعة للانزلاق'
+      : spec.inclusiveAddonsAr[0] ?? spec.finishSpecAr;
 
   return {
     sittingRiskLevel: risk,
@@ -353,18 +511,15 @@ export function getHealthAndMaterialAdvice(
         ? `مدة الجلوس (${sittingMinutes} د) تتجاوز عتبة الخطر 45 دقيقة: يُوصى بفاصل حركي 5 دقائق كل 30 دقيقة.`
         : `مدة الجلوس (${sittingMinutes} د) مقبولة: يُوصى باستراحة تمدد 3–5 دقائق بين الحصص.`,
     materialsEn: [
-      'Beech / High-pressure laminated solid timber (EN 1729-2 Class B impact)',
-      'Powder-coated Ø28 mm tubular steel frame (1.5 mm wall thickness)',
-      inclusiveVariant === 'LOW_VISION'
-        ? 'Ultra-matte (<10 GU) anti-glare top with 7:1 high-contrast edge band'
-        : 'Antimicrobial matte lacquer surface, formaldehyde-free E1 resin',
+      `${spec.en1729LoadClass} (${spec.designStaticLoadKg} kg static load · P95 ${spec.p95WeightKg} kg): ${spec.desktopMaterialEn}`,
+      `${spec.chairFrameSpecEn} / ${spec.deskFrameSpecEn}`,
+      thirdEn,
     ],
     materialsAr: [
-      'خشب زان أو صفائح عالية الضغط مقاومة للصدمات (EN 1729-2)',
-      'هيكل أنبوبي فولاذي مطلي إلكتروستاتيكياً قطر 28 مم (سمك 1.5 مم)',
-      inclusiveVariant === 'LOW_VISION'
-        ? 'سطح مطفأ مضاد للانعكاس (<10 GU) مع حافة عالية التباين (WCAG)'
-        : 'طلاء مضاد للبكتيريا سهل التنظيف وخالٍ من الفورمالديهايد (E1)',
+      `${spec.en1729LoadClassAr} (حمل ساكن ${spec.designStaticLoadKg} كغ · P95 ${spec.p95WeightKg} كغ): ${spec.desktopMaterialAr}`,
+      `${spec.chairFrameSpecAr} / ${spec.deskFrameSpecAr}`,
+      thirdAr,
     ],
+    materialSpec: spec,
   };
 }

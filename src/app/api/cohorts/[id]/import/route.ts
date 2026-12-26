@@ -11,7 +11,7 @@ export async function GET() {
     status: 200,
     headers: {
       'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'Content-Disposition': 'attachment; filename="ergoatelier-anthropometry-template.xlsx"',
+      'Content-Disposition': 'attachment; filename="qawam-anthropometry-template.xlsx"',
     },
   });
 }
@@ -68,6 +68,10 @@ export async function POST(
         elbowToElbowBreadth: norm.elbowToElbowBreadth,
         sittingShoulderHeight: norm.sittingShoulderHeight,
         buttockKneeLength: norm.buttockKneeLength,
+        wheelchairSeatHeight: norm.wheelchairSeatHeight,
+        wheelchairArmrestHeight: norm.wheelchairArmrestHeight,
+        wheelchairWidth: norm.wheelchairWidth,
+        forwardReach: norm.forwardReach,
         hasOutlierWarning: norm.hasOutlierWarning,
         outlierNotes: norm.outlierNotes.join('; '),
       })),

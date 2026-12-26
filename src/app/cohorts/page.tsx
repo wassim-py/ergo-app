@@ -2,10 +2,11 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, BarChart3, Box, Plus, Trash2, Users } from 'lucide-react';
+import { Accessibility, AlertTriangle, BarChart3, Box, Plus, Scale, Trash2, Users } from 'lucide-react';
 import { AppShell } from '@/components/shell/AppShell';
 import { useAppSettings } from '@/i18n/LocaleProvider';
 import { WILAYAS } from '@/lib/data/wilayas';
+import { ALL_STAGES, type Stage } from '@/lib/anthropometry/validation';
 
 interface CohortRow {
   id: string;
@@ -14,11 +15,13 @@ interface CohortRow {
   wilayaCode: string;
   wilayaName: string;
   schoolName: string;
-  stage: 'PRIMARY' | 'MIDDLE' | 'SECONDARY';
+  stage: Stage;
   classroomLabel: string;
   sittingMinutes: number;
   studentCount: number;
   meanStature: number;
+  meanWeightKg?: number;
+  inclusiveCount?: number;
   outliersCount: number;
   latestAccommodationRate: number | null;
 }
@@ -33,7 +36,7 @@ export default function CohortsPage() {
   const [nameAr, setNameAr] = useState('');
   const [wilayaCode, setWilayaCode] = useState('18');
   const [schoolName, setSchoolName] = useState('');
-  const [stage, setStage] = useState<'PRIMARY' | 'MIDDLE' | 'SECONDARY'>('PRIMARY');
+  const [stage, setStage] = useState<Stage>('PRIMARY');
   const [classroomLabel, setClassroomLabel] = useState('4AP-A');
   const [sittingMinutes, setSittingMinutes] = useState(45);
 
@@ -102,7 +105,7 @@ export default function CohortsPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-medium text-ink-secondary mb-1">
-                  {t.cohorts.cohortName} (EN)
+                  {isAr ? 'اسم الفوج (بالإنجليزية)' : 'Cohort Title (English)'}
                 </label>
                 <input
                   required
@@ -114,7 +117,7 @@ export default function CohortsPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium text-ink-secondary mb-1">
-                  {t.cohorts.cohortName} (AR)
+                  {isAr ? 'اسم الفوج (بالعربية)' : 'Cohort Title (Arabic)'}
                 </label>
                 <input
                   value={nameAr}
@@ -157,12 +160,12 @@ export default function CohortsPage() {
                 </label>
                 <select
                   value={stage}
-                  onChange={(e) => setStage(e.target.value as 'PRIMARY' | 'MIDDLE' | 'SECONDARY')}
+                  onChange={(e) => setStage(e.target.value as Stage)}
                   className="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-sm"
                 >
-                  <option value="PRIMARY">{t.stages.PRIMARY}</option>
-                  <option value="MIDDLE">{t.stages.MIDDLE}</option>
-                  <option value="SECONDARY">{t.stages.SECONDARY}</option>
+                  {ALL_STAGES.map((st) => (
+                    <option key={st} value={st}>{t.stages[st]}</option>
+                  ))}
                 </select>
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -231,7 +234,7 @@ export default function CohortsPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-hairline text-xs">
+              <div className="grid grid-cols-4 gap-2 pt-3 border-t border-hairline text-xs">
                 <div>
                   <div className="text-ink-muted">{t.common.students}</div>
                   <div className="font-mono font-semibold text-sm tabular-nums flex items-center gap-1 mt-0.5">
@@ -240,9 +243,16 @@ export default function CohortsPage() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-ink-muted">{isAr ? 'متوسط القامة' : 'Mean Stature'}</div>
+                  <div className="text-ink-muted">{isAr ? 'القامة' : 'Stature'}</div>
                   <div className="font-mono font-semibold text-sm tabular-nums mt-0.5">
                     {c.meanStature} cm
+                  </div>
+                </div>
+                <div>
+                  <div className="text-ink-muted">{isAr ? 'الوزن' : 'Weight'}</div>
+                  <div className="font-mono font-semibold text-sm tabular-nums flex items-center gap-1 mt-0.5">
+                    <Scale className="w-3 h-3 text-timber" />
+                    {c.meanWeightKg ? `${c.meanWeightKg} kg` : '—'}
                   </div>
                 </div>
                 <div>
@@ -252,6 +262,16 @@ export default function CohortsPage() {
                   </div>
                 </div>
               </div>
+
+              {(c.inclusiveCount ?? 0) > 0 && (
+                <div className="flex items-center gap-1.5 text-xs text-cad bg-cad-soft px-2.5 py-1.5 rounded-lg font-medium">
+                  <Accessibility className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {c.inclusiveCount}{' '}
+                    {isAr ? 'تلميذ من ذوي الاحتياجات (فصل دامج)' : 'inclusive student(s) integrated'}
+                  </span>
+                </div>
+              )}
 
               {c.outliersCount > 0 && (
                 <div className="flex items-center gap-1.5 text-xs text-warn bg-warn-soft px-2.5 py-1.5 rounded-lg">

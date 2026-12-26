@@ -82,7 +82,11 @@ export function SeatedStudentMannequin({
   const isXray = renderMode === 'XRAY';
   const isWire = renderMode === 'WIREFRAME';
 
-  const sh = d.seatHeightMm / 1000;
+  const effectiveSeatMm =
+    d.isWheelchairAccessible && d.wheelchairSeatHeightMm
+      ? d.wheelchairSeatHeightMm
+      : d.seatHeightMm;
+  const sh = effectiveSeatMm / 1000;
   const dh = d.deskHeightMm / 1000;
   const bpl = student.buttockPoplitealLen / 100;
   const ph = student.poplitealHeight / 100;
@@ -90,7 +94,11 @@ export function SeatedStudentMannequin({
   const hipW = (student.hipBreadthSit / 100) * 0.42;
   const trunkTiltRad = ((d.backrestAngleDeg - 90) * Math.PI) / 180;
 
-  const footY = metrics.footContactOk ? 0.022 : Math.max(0.022, sh - ph);
+  const footY = d.isWheelchairAccessible
+    ? 0.135
+    : metrics.footContactOk
+    ? 0.022
+    : Math.max(0.022, sh - ph);
   const kneeZ = bpl * 0.85;
   const hipY = sh + 0.048;
   const hipZ = -bpl * 0.14;

@@ -1,7 +1,30 @@
 export type Sex = 'M' | 'F';
-export type Stage = 'PRIMARY' | 'MIDDLE' | 'SECONDARY';
-export type SpecialNeedsProfile = 'NONE' | 'WHEELCHAIR' | 'ADHD' | 'LUMBAR' | 'LOW_VISION';
+export type Stage = 'KINDERGARTEN' | 'PRIMARY' | 'MIDDLE' | 'SECONDARY' | 'UNIVERSITY';
+export type SpecialNeedsProfile =
+  | 'NONE'
+  | 'WHEELCHAIR'
+  | 'MOTOR_SUPPORT'
+  | 'LUMBAR'
+  | 'LOW_VISION'
+  | 'ADHD';
 export type CaptureMethod = 'MANUAL' | 'EXCEL' | 'CAMERA';
+
+export const ALL_STAGES: Stage[] = [
+  'KINDERGARTEN',
+  'PRIMARY',
+  'MIDDLE',
+  'SECONDARY',
+  'UNIVERSITY',
+];
+
+export const ALL_SPECIAL_NEEDS: SpecialNeedsProfile[] = [
+  'NONE',
+  'WHEELCHAIR',
+  'MOTOR_SUPPORT',
+  'LUMBAR',
+  'LOW_VISION',
+  'ADHD',
+];
 
 export interface StudentRecordInput {
   id?: string;
@@ -10,7 +33,7 @@ export interface StudentRecordInput {
   sex: Sex;
   specialNeedsProfile?: SpecialNeedsProfile;
   captureMethod?: CaptureMethod;
-  // Core 8 (cm)
+  // Core 9 (8 cm + weightKg)
   stature: number;
   sittingHeight: number;
   poplitealHeight: number;
@@ -19,8 +42,8 @@ export interface StudentRecordInput {
   hipBreadthSit: number;
   thighThickness: number;
   kneeHeightSit: number;
-  // Extended 10 (cm; kg for weightKg)
   weightKg?: number | null;
+  // Extended 9 (cm)
   trunkLength?: number | null;
   thighLength?: number | null;
   lowerLegLength?: number | null;
@@ -30,6 +53,11 @@ export interface StudentRecordInput {
   elbowToElbowBreadth?: number | null;
   sittingShoulderHeight?: number | null;
   buttockKneeLength?: number | null;
+  // Inclusive / Wheelchair Adaptive Measurements (cm, optional)
+  wheelchairSeatHeight?: number | null;
+  wheelchairArmrestHeight?: number | null;
+  wheelchairWidth?: number | null;
+  forwardReach?: number | null;
 }
 
 export interface NormalizedStudentRecord extends StudentRecordInput {
@@ -45,6 +73,10 @@ export interface NormalizedStudentRecord extends StudentRecordInput {
   elbowToElbowBreadth: number;
   sittingShoulderHeight: number;
   buttockKneeLength: number;
+  wheelchairSeatHeight: number | null;
+  wheelchairArmrestHeight: number | null;
+  wheelchairWidth: number | null;
+  forwardReach: number | null;
   estimatedFields: string[];
   hasOutlierWarning: boolean;
   outlierNotes: string[];
@@ -72,6 +104,7 @@ export type AnthropometricKey =
 
 export const CORE_MEASUREMENT_KEYS: AnthropometricKey[] = [
   'stature',
+  'weightKg',
   'sittingHeight',
   'poplitealHeight',
   'buttockPoplitealLen',
@@ -82,7 +115,6 @@ export const CORE_MEASUREMENT_KEYS: AnthropometricKey[] = [
 ];
 
 export const EXTENDED_MEASUREMENT_KEYS: AnthropometricKey[] = [
-  'weightKg',
   'trunkLength',
   'thighLength',
   'lowerLegLength',
@@ -105,6 +137,11 @@ interface Bounds {
 }
 
 const STAGE_BOUNDS: Record<Stage, Record<'stature' | 'poplitealHeight' | 'weightKg', Bounds>> = {
+  KINDERGARTEN: {
+    stature: { min: 80, max: 126 },
+    poplitealHeight: { min: 18, max: 33 },
+    weightKg: { min: 11, max: 30 },
+  },
   PRIMARY: {
     stature: { min: 100, max: 162 },
     poplitealHeight: { min: 25, max: 44 },
@@ -120,18 +157,47 @@ const STAGE_BOUNDS: Record<Stage, Record<'stature' | 'poplitealHeight' | 'weight
     poplitealHeight: { min: 35, max: 55 },
     weightKg: { min: 36, max: 125 },
   },
+  UNIVERSITY: {
+    stature: { min: 148, max: 215 },
+    poplitealHeight: { min: 36, max: 58 },
+    weightKg: { min: 42, max: 145 },
+  },
+};
+
+const STAGE_BMI_FACTOR: Record<Stage, number> = {
+  KINDERGARTEN: 15.6,
+  PRIMARY: 16.8,
+  MIDDLE: 19.2,
+  SECONDARY: 21.4,
+  UNIVERSITY: 22.8,
 };
 
 export function inferStageFromAge(age: number): Stage {
+  if (age < 6.0) return 'KINDERGARTEN';
   if (age < 11.2) return 'PRIMARY';
   if (age < 15.2) return 'MIDDLE';
-  return 'SECONDARY';
+  if (age < 18.5) return 'SECONDARY';
+  return 'UNIVERSITY';
+}
+
+export function estimateExpectedWeightKg(statureCm: number, stage: Stage): number {
+  const safeStature = Number.isFinite(statureCm) && statureCm > 50 ? statureCm : 135;
+  const bmi = STAGE_BMI_FACTOR[stage] ?? 18.5;
+  return Number((Math.pow(safeStature / 100, 2) * bmi).toFixed(1));
+}
+
+function cleanOptionalPositive(val: number | null | undefined): number | null {
+  if (val !== null && val !== undefined && Number.isFinite(val) && val > 0) {
+    return Number(val.toFixed(1));
+  }
+  return null;
 }
 
 /**
  * Validates physiological plausibility and fills missing extended fields using
  * Drillis & Contini (1966) proportional body-segment ratios when optional inputs
- * are omitted in Essential Mode.
+ * are omitted. Weight is a Core field in UI, while preserving BMI estimation
+ * fallback for legacy Excel imports lacking a weight column.
  */
 export function validateAndNormalizeStudent(
   raw: StudentRecordInput,
@@ -141,13 +207,13 @@ export function validateAndNormalizeStudent(
   const warnings: string[] = [];
   const estimatedFields: string[] = [];
 
-  const bounds = STAGE_BOUNDS[stage];
+  const bounds = STAGE_BOUNDS[stage] ?? STAGE_BOUNDS.PRIMARY;
 
-  if (!Number.isFinite(raw.age) || raw.age < 5 || raw.age > 22) {
-    warnings.push(`Age ${raw.age} yrs outside school range (5–22)`);
+  if (!Number.isFinite(raw.age) || raw.age < 3 || raw.age > 28) {
+    warnings.push(`Age ${raw.age} yrs outside educational range (3–28)`);
   }
 
-  if (!Number.isFinite(raw.stature) || raw.stature < 85 || raw.stature > 220) {
+  if (!Number.isFinite(raw.stature) || raw.stature < 75 || raw.stature > 225) {
     warnings.push(`Stature ${raw.stature} cm is physiologically implausible`);
   } else if (raw.stature < bounds.stature.min || raw.stature > bounds.stature.max) {
     warnings.push(
@@ -155,7 +221,7 @@ export function validateAndNormalizeStudent(
     );
   }
 
-  if (raw.poplitealHeight < 20 || raw.poplitealHeight > 60) {
+  if (raw.poplitealHeight < 16 || raw.poplitealHeight > 62) {
     warnings.push(`Popliteal height ${raw.poplitealHeight} cm outside plausible bounds`);
   } else if (
     raw.poplitealHeight < bounds.poplitealHeight.min ||
@@ -175,16 +241,16 @@ export function validateAndNormalizeStudent(
   if (raw.sittingHeight >= raw.stature * 0.72 || raw.sittingHeight <= raw.stature * 0.38) {
     warnings.push('Sitting height ratio relative to stature is unusual');
   }
-  if (raw.buttockPoplitealLen < 22 || raw.buttockPoplitealLen > 62) {
+  if (raw.buttockPoplitealLen < 18 || raw.buttockPoplitealLen > 64) {
     warnings.push(`Buttock–popliteal length ${raw.buttockPoplitealLen} cm out of range`);
   }
-  if (raw.sittingElbowHeight < 10 || raw.sittingElbowHeight > 36) {
+  if (raw.sittingElbowHeight < 9 || raw.sittingElbowHeight > 36) {
     warnings.push(`Sitting elbow height ${raw.sittingElbowHeight} cm out of range`);
   }
-  if (raw.hipBreadthSit < 18 || raw.hipBreadthSit > 55) {
+  if (raw.hipBreadthSit < 16 || raw.hipBreadthSit > 58) {
     warnings.push(`Sitting hip breadth ${raw.hipBreadthSit} cm out of range`);
   }
-  if (raw.thighThickness < 7 || raw.thighThickness > 26) {
+  if (raw.thighThickness < 6 || raw.thighThickness > 26) {
     warnings.push(`Thigh thickness ${raw.thighThickness} cm out of range`);
   }
 
@@ -200,11 +266,11 @@ export function validateAndNormalizeStudent(
     return Number(fallback.toFixed(1));
   };
 
-  // Drillis & Contini proportional estimations
+  // Weight (Core field with BMI fallback for legacy spreadsheets)
   const weightKg = pickOrEstimate(
     raw.weightKg,
     'weightKg',
-    Math.pow(raw.stature / 100, 2) * (stage === 'PRIMARY' ? 16.8 : stage === 'MIDDLE' ? 19.2 : 21.4)
+    estimateExpectedWeightKg(raw.stature, stage)
   );
   if (weightKg < bounds.weightKg.min || weightKg > bounds.weightKg.max) {
     warnings.push(
@@ -212,6 +278,7 @@ export function validateAndNormalizeStudent(
     );
   }
 
+  // Drillis & Contini proportional estimations for extended dimensions
   const sittingShoulderHeight = pickOrEstimate(
     raw.sittingShoulderHeight,
     'sittingShoulderHeight',
@@ -234,6 +301,25 @@ export function validateAndNormalizeStudent(
     raw.buttockPoplitealLen * 1.22
   );
 
+  // Optional wheelchair / adaptive measurements validation
+  const wheelchairSeatHeight = cleanOptionalPositive(raw.wheelchairSeatHeight);
+  const wheelchairArmrestHeight = cleanOptionalPositive(raw.wheelchairArmrestHeight);
+  const wheelchairWidth = cleanOptionalPositive(raw.wheelchairWidth);
+  const forwardReach = cleanOptionalPositive(raw.forwardReach);
+
+  if (wheelchairSeatHeight !== null && (wheelchairSeatHeight < 32 || wheelchairSeatHeight > 65)) {
+    warnings.push(`Wheelchair seat height ${wheelchairSeatHeight} cm outside plausible range (32–65 cm)`);
+  }
+  if (wheelchairArmrestHeight !== null && (wheelchairArmrestHeight < 48 || wheelchairArmrestHeight > 85)) {
+    warnings.push(`Wheelchair armrest height ${wheelchairArmrestHeight} cm outside plausible range (48–85 cm)`);
+  }
+  if (wheelchairWidth !== null && (wheelchairWidth < 42 || wheelchairWidth > 85)) {
+    warnings.push(`Wheelchair width ${wheelchairWidth} cm outside plausible range (42–85 cm)`);
+  }
+  if (forwardReach !== null && (forwardReach < 22 || forwardReach > 75)) {
+    warnings.push(`Forward reach ${forwardReach} cm outside plausible range (22–75 cm)`);
+  }
+
   return {
     ...raw,
     specialNeedsProfile: raw.specialNeedsProfile ?? 'NONE',
@@ -248,6 +334,10 @@ export function validateAndNormalizeStudent(
     elbowToElbowBreadth,
     sittingShoulderHeight,
     buttockKneeLength,
+    wheelchairSeatHeight,
+    wheelchairArmrestHeight,
+    wheelchairWidth,
+    forwardReach,
     estimatedFields,
     hasOutlierWarning: warnings.length > 0,
     outlierNotes: warnings,

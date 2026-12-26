@@ -9,6 +9,7 @@ import {
   BarChart3,
   Box,
   Building2,
+  Calculator,
   Database,
   Factory,
   FileCode2,
@@ -21,11 +22,14 @@ import { BRAND_CONFIG } from '@/config/brand';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { MaterialSwatchPicker, ParametricScrubber, RadialGauge } from '@/components/ui/CadControls';
 import {
+  estimateExpectedWeightKg,
   inferStageFromAge,
   validateAndNormalizeStudent,
+  type Stage,
 } from '@/lib/anthropometry/validation';
 import { computeFurnitureDimensions } from '@/lib/ergonomics/equations';
 import { classifyEn1729Mark } from '@/lib/ergonomics/accommodation';
+import { computeStructuralMaterialSpec } from '@/lib/ergonomics/materials';
 import type { RenderMode, TimberFinish } from '@/components/studio3d/ParametricChairMesh';
 
 const ParametricCanvas = dynamic(
@@ -47,7 +51,7 @@ interface CohortSummary {
   wilayaCode: string;
   wilayaName: string;
   schoolName: string;
-  stage: 'PRIMARY' | 'MIDDLE' | 'SECONDARY';
+  stage: Stage;
   classroomLabel: string;
   studentCount: number;
   designCount: number;
@@ -82,17 +86,19 @@ export default function OverviewShowcasePage() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Derive realistic anthropometric student from slider age (6 -> 17.5 yrs)
+  // Derive realistic anthropometric student from slider age (3.5 -> 20 yrs: Kindergarten to University)
+  const heroStage = useMemo(() => inferStageFromAge(heroAge), [heroAge]);
   const heroStudent = useMemo(() => {
-    const stature = Number((105 + (heroAge - 5.5) * 5.65).toFixed(1));
+    const stature = Number(Math.max(92, Math.min(186, 95 + (heroAge - 3.5) * 5.4)).toFixed(1));
     const popliteal = Number((stature * 0.258).toFixed(1));
-    const stage = inferStageFromAge(heroAge);
+    const weightKg = estimateExpectedWeightKg(stature, heroStage);
     return validateAndNormalizeStudent(
       {
         studentCode: `SIM-${heroAge.toFixed(1)}Y`,
         age: heroAge,
         sex: 'F',
         stature,
+        weightKg,
         sittingHeight: Number((stature * 0.524).toFixed(1)),
         poplitealHeight: popliteal,
         buttockPoplitealLen: Number((stature * 0.273).toFixed(1)),
@@ -101,13 +107,18 @@ export default function OverviewShowcasePage() {
         thighThickness: Number((stature * 0.088).toFixed(1)),
         kneeHeightSit: Number((popliteal + 8.0).toFixed(1)),
       },
-      stage
+      heroStage
     );
-  }, [heroAge]);
+  }, [heroAge, heroStage]);
 
   const heroDims = useMemo(
     () => computeFurnitureDimensions([heroStudent], 'SET'),
     [heroStudent]
+  );
+
+  const heroMaterial = useMemo(
+    () => computeStructuralMaterialSpec([heroStudent], heroStage, 'NONE', heroDims),
+    [heroStudent, heroStage, heroDims]
   );
 
   const en1729 = useMemo(
@@ -143,9 +154,6 @@ export default function OverviewShowcasePage() {
                         {isAr ? BRAND_CONFIG.name.ar : BRAND_CONFIG.name.en}
                       </span>
                       <span className="w-1.5 h-1.5 rounded-full bg-signal-graphic" aria-hidden="true" />
-                      <span className="text-sm font-semibold text-ink-secondary">
-                        {isAr ? BRAND_CONFIG.name.en : BRAND_CONFIG.name.ar}
-                      </span>
                     </div>
                     <div className="text-xs font-mono text-ink-muted mt-0.5">
                       {BRAND_CONFIG.standardsBadge}
@@ -185,10 +193,10 @@ export default function OverviewShowcasePage() {
                 </div>
 
                 <ParametricScrubber
-                  label={`${t.overview.morphAgeLabel} (${heroStudent.stature} cm)`}
+                  label={`${t.overview.morphAgeLabel} (${heroStudent.stature} cm · ${heroStudent.weightKg} kg)`}
                   value={heroAge}
-                  min={6}
-                  max={17.5}
+                  min={3.5}
+                  max={20}
                   step={0.5}
                   unit={isAr ? 'سنة' : 'yrs'}
                   onChange={setHeroAge}
@@ -200,33 +208,44 @@ export default function OverviewShowcasePage() {
                     <div className="font-bold text-ergo">{heroDims.seatHeightMm} mm</div>
                   </div>
                   <div className="rounded-lg bg-surface p-2 text-center">
-                    <div className="text-ink-muted">SD</div>
-                    <div className="font-bold text-ink-primary">{heroDims.seatDepthMm} mm</div>
-                  </div>
-                  <div className="rounded-lg bg-surface p-2 text-center">
                     <div className="text-ink-muted">DH</div>
                     <div className="font-bold text-brand">{heroDims.deskHeightMm} mm</div>
                   </div>
                   <div className="rounded-lg bg-surface p-2 text-center">
-                    <div className="text-ink-muted">UTC</div>
-                    <div className="font-bold text-signal">{heroDims.underDeskThighClearMm} mm</div>
+                    <div className="text-ink-muted">{isAr ? 'الحمل' : 'Load'}</div>
+                    <div className="font-bold text-timber">{heroMaterial.designStaticLoadKg} kg</div>
                   </div>
+                  <div className="rounded-lg bg-surface p-2 text-center">
+                    <div className="text-ink-muted">{isAr ? 'الهيكل' : 'Steel'}</div>
+                    <div className="font-bold text-signal">Ø{heroMaterial.steelTubeDiaMm}×{heroMaterial.steelWallMm}</div>
+                  </div>
+                </div>
+                <div className="text-[11px] text-ink-secondary flex flex-wrap items-center justify-between gap-1 pt-0.5">
+                  <span className="font-semibold text-ink-primary">{t.stages[heroStage]}</span>
+                  <span>{isAr ? heroMaterial.en1729LoadClassAr : heroMaterial.en1729LoadClass}</span>
                 </div>
               </div>
 
               {/* Primary CTAs */}
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <Link
                   href="/studio"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-medium active:scale-[0.98] transition-all shadow-sm"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-medium active:scale-[0.98] transition-all shadow-sm"
                 >
                   <Box className="w-4 h-4" />
                   <span>{t.overview.actionOpenStudio}</span>
                   <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                 </Link>
                 <Link
+                  href="/calculator"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ergo text-white text-sm font-medium active:scale-[0.98] transition-all shadow-sm"
+                >
+                  <Calculator className="w-4 h-4" />
+                  <span>{t.overview.actionCalculator}</span>
+                </Link>
+                <Link
                   href="/cohorts"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-subtle text-sm font-medium text-ink-primary hover:bg-canvas active:scale-[0.98] transition-all"
+                  className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-subtle text-sm font-medium text-ink-primary hover:bg-canvas active:scale-[0.98] transition-all"
                 >
                   <Database className="w-4 h-4 text-brand" />
                   <span>{t.overview.actionAddCohort}</span>
@@ -249,6 +268,7 @@ export default function OverviewShowcasePage() {
                   tierAccentHex={en1729.colorHex}
                   autoRotate
                   darkStage={theme === 'dark'}
+                  steelTubeDiaMm={heroMaterial.steelTubeDiaMm}
                 />
 
                 {/* Floating Top-End Showcase Toggle */}

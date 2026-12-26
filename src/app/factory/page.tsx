@@ -2,10 +2,15 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Award, CheckCircle2, Download, FileText, Wrench } from 'lucide-react';
+import { Accessibility, AlertTriangle, Award, CheckCircle2, Download, FileText, Scale, Wrench } from 'lucide-react';
 import { AppShell } from '@/components/shell/AppShell';
 import { useAppSettings } from '@/i18n/LocaleProvider';
 import type { ComputedDimensionsMm, FurnitureType } from '@/lib/ergonomics/equations';
+import {
+  computeStructuralMaterialSpec,
+  type StructuralMaterialSpec,
+} from '@/lib/ergonomics/materials';
+import type { SpecialNeedsProfile, Stage } from '@/lib/anthropometry/validation';
 import { CadBlueprint2D } from '@/components/studio3d/CadBlueprint2D';
 
 interface DesignRecord {
@@ -43,9 +48,23 @@ export default function FactoryPage() {
   }, []);
 
   const active = designs.find((d) => d.id === selectedId) ?? designs[0];
-  const dims: ComputedDimensionsMm | null = active
-    ? (JSON.parse(active.dimensionsJson).primary as ComputedDimensionsMm)
+  const parsedJson = active
+    ? (JSON.parse(active.dimensionsJson) as {
+        primary: ComputedDimensionsMm;
+        materialSpec?: StructuralMaterialSpec;
+      })
     : null;
+  const dims: ComputedDimensionsMm | null = parsedJson?.primary ?? null;
+  const materialSpec: StructuralMaterialSpec | null =
+    parsedJson?.materialSpec ??
+    (active && dims
+      ? computeStructuralMaterialSpec(
+          [],
+          (active.cohort.stage as Stage) || 'PRIMARY',
+          (active.inclusiveVariant as SpecialNeedsProfile) || 'NONE',
+          dims
+        )
+      : null);
 
   async function issueCertificate() {
     if (!active) return;
@@ -79,7 +98,7 @@ export default function FactoryPage() {
             <div className="px-4 py-3 border-b border-hairline bg-subtle font-semibold text-sm text-ink-primary">
               {t.factory.approvedSpecs} ({designs.length})
             </div>
-            <div className="divide-y divide-hairline max-h-[680px] overflow-y-auto">
+            <div className="divide-y divide-hairline max-h-[760px] overflow-y-auto">
               {designs.map((d) => (
                 <button
                   key={d.id}
@@ -97,29 +116,37 @@ export default function FactoryPage() {
                   </div>
                   <div className="text-xs text-ink-secondary mt-1">
                     {isAr && d.cohort.nameAr ? d.cohort.nameAr : d.cohort.name} ·{' '}
-                    <span className="font-mono">{d.furnitureType}</span>
+                    <span className="font-mono">{d.cohort.stage}</span>
                   </div>
-                  {d.certificates.length > 0 && (
-                    <div className="mt-1.5 inline-flex items-center gap-1 text-xs font-mono text-cad">
-                      <Award className="w-3.5 h-3.5" />
-                      <span>{d.certificates[0].certCode}</span>
-                    </div>
-                  )}
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    {d.inclusiveVariant !== 'NONE' && (
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cad-soft text-cad text-[11px] font-mono font-semibold">
+                        <Accessibility className="w-3 h-3" />
+                        {d.inclusiveVariant}
+                      </span>
+                    )}
+                    {d.certificates.length > 0 && (
+                      <span className="inline-flex items-center gap-1 text-xs font-mono text-ergo">
+                        <Award className="w-3.5 h-3.5" />
+                        <span>{d.certificates[0].certCode}</span>
+                      </span>
+                    )}
+                  </div>
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Live 2D Blueprint + Cut-List + Certificate Issuer */}
+          {/* Live 2D Blueprint + Dynamic EN 1729-2 Cut-List + Certificate Issuer */}
           <div className="xl:col-span-8 space-y-5">
-            {active && dims && (
+            {active && dims && materialSpec && (
               <>
                 <div className="rounded-xl border border-hairline bg-surface overflow-hidden shadow-[var(--shadow-card)]">
                   <div className="p-4 border-b border-hairline flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h2 className="font-bold text-lg text-ink-primary">{active.title}</h2>
                       <p className="text-xs font-mono text-ink-muted">
-                        {active.furnitureType} · {active.sizingMode} · {active.inclusiveVariant}
+                        {active.cohort.stage} · {active.furnitureType} · {active.sizingMode} · {active.inclusiveVariant}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -141,64 +168,88 @@ export default function FactoryPage() {
                   </div>
 
                   {/* Interactive 2D Orthographic Blueprint Preview */}
-                  <div className="h-[380px]">
+                  <div className="h-[390px]">
                     <CadBlueprint2D
                       dimensions={dims}
                       furnitureType={active.furnitureType as FurnitureType}
                       title={active.title}
                       cohortLabel={`${active.cohort.wilayaName} ${active.cohort.classroomLabel}`}
                       locale={locale}
+                      materialSpec={materialSpec}
                     />
                   </div>
                 </div>
 
-                {/* Cut-List & Tolerance Spec Table */}
-                <div className="rounded-xl border border-hairline bg-surface p-5 space-y-3 shadow-[var(--shadow-card)]">
-                  <h3 className="text-sm font-semibold text-ink-primary flex items-center gap-1.5">
-                    <Wrench className="w-4 h-4 text-timber" />
-                    <span>{t.factory.cutListTitle}</span>
-                  </h3>
+                {/* Weight & EN 1729-2 Structural Load Summary + Dynamic Cut-List */}
+                <div className="rounded-xl border border-hairline bg-surface p-5 space-y-4 shadow-[var(--shadow-card)]">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="text-sm font-semibold text-ink-primary flex items-center gap-1.5">
+                      <Wrench className="w-4 h-4 text-timber" />
+                      <span>{t.factory.cutListTitle}</span>
+                    </h3>
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-ergo-soft text-ergo text-xs font-mono font-bold">
+                      <Scale className="w-3.5 h-3.5" />
+                      <span>
+                        {isAr ? materialSpec.en1729LoadClassAr : materialSpec.en1729LoadClass} · {materialSpec.designStaticLoadKg} kg
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                    <div className="p-2.5 rounded-lg bg-subtle">
+                      <div className="text-ink-muted">{isAr ? 'متوسط الوزن' : 'Mean Weight'}</div>
+                      <div className="font-mono font-bold text-ink-primary mt-0.5 tabular-nums">{materialSpec.meanWeightKg} kg</div>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-subtle">
+                      <div className="text-ink-muted">{isAr ? 'المئين P95 / الأقصى' : 'P95 / Max Weight'}</div>
+                      <div className="font-mono font-bold text-cad mt-0.5 tabular-nums">
+                        {materialSpec.p95WeightKg} / {materialSpec.maxWeightKg} kg
+                      </div>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-subtle">
+                      <div className="text-ink-muted">{isAr ? 'مقطع الفولاذ' : 'Steel Gauge'}</div>
+                      <div className="font-mono font-bold text-ink-primary mt-0.5 tabular-nums">
+                        Ø{materialSpec.steelTubeDiaMm}×{materialSpec.steelWallMm} mm
+                      </div>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-subtle">
+                      <div className="text-ink-muted">{isAr ? 'أمان الحواف' : 'Edge Radius'}</div>
+                      <div className="font-mono font-bold text-ergo mt-0.5 tabular-nums">R{materialSpec.edgeRadiusMm} mm</div>
+                    </div>
+                  </div>
+
+                  {materialSpec.weightEscalated && (
+                    <div className="p-3 rounded-lg bg-warn-soft text-warn text-xs flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                      <span>{isAr ? materialSpec.escalationReasonAr : materialSpec.escalationReasonEn}</span>
+                    </div>
+                  )}
+
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs text-start">
                       <thead className="border-b border-hairline bg-canvas text-ink-secondary">
                         <tr>
+                          <th className="py-2 px-3 text-start font-mono">Code</th>
                           <th className="py-2 px-3 text-start">{isAr ? 'الجزء' : 'Component'}</th>
-                          <th className="py-2 px-3 text-start">{isAr ? 'المادة' : 'Material'}</th>
-                          <th className="py-2 px-3 text-end font-mono">{isAr ? 'الأبعاد (مم)' : 'Dimensions (mm)'}</th>
-                          <th className="py-2 px-3 text-end font-mono">{isAr ? 'التفاوت' : 'Tolerance'}</th>
+                          <th className="py-2 px-3 text-start">{isAr ? 'المادة (EN 1729-2)' : 'Material (EN 1729-2)'}</th>
+                          <th className="py-2 px-3 text-end font-mono">{isAr ? 'المواصفة (مم)' : 'Spec (mm)'}</th>
+                          <th className="py-2 px-3 text-end font-mono">{isAr ? 'التفاوت' : 'Tol.'}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-hairline">
-                        <tr>
-                          <td className="py-2 px-3 font-medium">{isAr ? 'لوح سطح الطاولة' : 'Desktop Panel'}</td>
-                          <td className="py-2 px-3 text-ink-secondary">Beech / HPL E1 (24 mm)</td>
-                          <td className="py-2 px-3 text-end font-mono tabular-nums">{dims.deskWidthMm} × {dims.deskDepthMm} × 24</td>
-                          <td className="py-2 px-3 text-end font-mono">±2.0 mm</td>
-                        </tr>
-                        <tr>
-                          <td className="py-2 px-3 font-medium">{isAr ? 'أرجل الطاولة الفولاذية' : 'Desk Tubular Legs (×4)'}</td>
-                          <td className="py-2 px-3 text-ink-secondary">Steel 32×32×1.5 mm</td>
-                          <td className="py-2 px-3 text-end font-mono tabular-nums">H = {dims.deskHeightMm - 24}</td>
-                          <td className="py-2 px-3 text-end font-mono">±1.5 mm</td>
-                        </tr>
-                        <tr>
-                          <td className="py-2 px-3 font-medium">{isAr ? 'لوح المقعد المقعّر' : 'Contoured Seat Pan'}</td>
-                          <td className="py-2 px-3 text-ink-secondary">Molded Beech (20 mm)</td>
-                          <td className="py-2 px-3 text-end font-mono tabular-nums">{dims.seatWidthMm} × {dims.seatDepthMm} × 20</td>
-                          <td className="py-2 px-3 text-end font-mono">±2.0 mm</td>
-                        </tr>
-                        <tr>
-                          <td className="py-2 px-3 font-medium">{isAr ? 'مسند الظهر الخشبي' : 'Backrest Slat Panel'}</td>
-                          <td className="py-2 px-3 text-ink-secondary">Molded Beech (20 mm)</td>
-                          <td className="py-2 px-3 text-end font-mono tabular-nums">{dims.backrestWidthMm} × 160 · α={dims.backrestAngleDeg}°</td>
-                          <td className="py-2 px-3 text-end font-mono">±1.5°</td>
-                        </tr>
-                        <tr>
-                          <td className="py-2 px-3 font-medium">{isAr ? 'أرجل الكرسي' : 'Chair Tubular Frame (×4)'}</td>
-                          <td className="py-2 px-3 text-ink-secondary">Steel Ø28×1.5 mm</td>
-                          <td className="py-2 px-3 text-end font-mono tabular-nums">H = {dims.seatHeightMm - 20}</td>
-                          <td className="py-2 px-3 text-end font-mono">±1.5 mm</td>
-                        </tr>
+                        {materialSpec.cutList.map((row) => (
+                          <tr key={row.code} className={row.isInclusivePart ? 'bg-cad-soft/35' : ''}>
+                            <td className="py-2 px-3 font-mono font-semibold text-cad whitespace-nowrap">{row.code}</td>
+                            <td className="py-2 px-3 font-medium text-ink-primary">
+                              {isAr ? row.componentAr : row.componentEn}
+                            </td>
+                            <td className="py-2 px-3 text-ink-secondary">
+                              {isAr ? row.materialAr : row.materialEn}
+                            </td>
+                            <td className="py-2 px-3 text-end font-mono tabular-nums">{row.dimensionsSpec}</td>
+                            <td className="py-2 px-3 text-end font-mono whitespace-nowrap">{row.tolerance}</td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
                   </div>

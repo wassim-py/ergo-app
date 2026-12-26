@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Accessibility,
   AlertTriangle,
   Box,
   CheckCircle2,
@@ -16,13 +17,16 @@ import {
   RotateCcw,
   Ruler,
   Save,
+  Scale,
   Scan,
   Sliders,
+  Wrench,
   X,
 } from 'lucide-react';
 import { AppShell } from '@/components/shell/AppShell';
 import { useAppSettings } from '@/i18n/LocaleProvider';
 import {
+  ALL_SPECIAL_NEEDS,
   validateAndNormalizeStudent,
   type NormalizedStudentRecord,
   type SpecialNeedsProfile,
@@ -31,6 +35,7 @@ import {
 import {
   computeFurnitureDimensions,
   DEFAULT_ERGONOMIC_RULES,
+  type AdaptiveOptions,
   type ComputedDimensionsMm,
   type ErgonomicRuleConfig,
   type FurnitureType,
@@ -38,9 +43,11 @@ import {
   type SizingMode,
 } from '@/lib/ergonomics/equations';
 import {
+  computeEn1729Distribution,
   computeSmlTierAllocation,
   evaluateCohortMismatch,
 } from '@/lib/ergonomics/accommodation';
+import { computeStructuralMaterialSpec } from '@/lib/ergonomics/materials';
 import type { CameraPreset } from '@/components/studio3d/ParametricCanvas';
 import type { RenderMode, TimberFinish } from '@/components/studio3d/ParametricChairMesh';
 import { computePostureMetrics } from '@/components/studio3d/SeatedStudentMannequin';
@@ -87,7 +94,13 @@ export default function StudioPage() {
   const [furnitureType, setFurnitureType] = useState<FurnitureType>('SET');
   const [sizingMode, setSizingMode] = useState<SizingMode>('SML_3TIER');
   const [activeTierView, setActiveTierView] = useState<'S' | 'M' | 'L'>('M');
+  const [activeEnMarkView, setActiveEnMarkView] = useState<number | null>(null);
   const [inclusiveVariant, setInclusiveVariant] = useState<SpecialNeedsProfile>('NONE');
+  const [hasErgonomicCutout, setHasErgonomicCutout] = useState(true);
+  const [hasTiltableTop, setHasTiltableTop] = useState(true);
+  const [hasHeadrestAndHarness, setHasHeadrestAndHarness] = useState(true);
+  const [hasAdjustableFootrest, setHasAdjustableFootrest] = useState(true);
+  const [hasActiveWobbleSeat, setHasActiveWobbleSeat] = useState(true);
   const [rules, setRules] = useState<ErgonomicRuleConfig[]>(DEFAULT_ERGONOMIC_RULES);
   const [showInspector, setShowInspector] = useState(false);
 
@@ -134,13 +147,42 @@ export default function StudioPage() {
       });
   }, [selectedCohortId]);
 
+  const adaptiveOptions: AdaptiveOptions = useMemo(
+    () => ({
+      hasErgonomicCutout,
+      hasTiltableTop,
+      hasHeadrestAndHarness,
+      hasAdjustableFootrest,
+      hasActiveWobbleSeat,
+    }),
+    [
+      hasErgonomicCutout,
+      hasTiltableTop,
+      hasHeadrestAndHarness,
+      hasAdjustableFootrest,
+      hasActiveWobbleSeat,
+    ]
+  );
+
   const baseDimensions = useMemo(
-    () => computeFurnitureDimensions(students, furnitureType, rules, inclusiveVariant),
-    [students, furnitureType, rules, inclusiveVariant]
+    () =>
+      computeFurnitureDimensions(
+        students,
+        furnitureType,
+        rules,
+        inclusiveVariant,
+        inclusiveVariant !== 'NONE' ? adaptiveOptions : undefined
+      ),
+    [students, furnitureType, rules, inclusiveVariant, adaptiveOptions]
   );
 
   const smlData = useMemo(
     () => computeSmlTierAllocation(students, furnitureType, rules),
+    [students, furnitureType, rules]
+  );
+
+  const en1729Data = useMemo(
+    () => computeEn1729Distribution(students, furnitureType, rules),
     [students, furnitureType, rules]
   );
 
@@ -149,8 +191,14 @@ export default function StudioPage() {
       const found = smlData.tiers.find((x) => x.tier === activeTierView);
       return found ? found.dimensions : baseDimensions;
     }
+    if (sizingMode === 'EN1729' && inclusiveVariant === 'NONE') {
+      const selectedBucket =
+        en1729Data.buckets.find((b) => b.markInfo.mark === activeEnMarkView) ??
+        en1729Data.buckets[0];
+      return selectedBucket ? selectedBucket.dimensions : baseDimensions;
+    }
     return baseDimensions;
-  }, [sizingMode, inclusiveVariant, smlData, activeTierView, baseDimensions]);
+  }, [sizingMode, inclusiveVariant, smlData, activeTierView, en1729Data, activeEnMarkView, baseDimensions]);
 
   // Apply manual scrubber deltas in real time
   const activeDimensions: ComputedDimensionsMm = useMemo(() => {
@@ -178,9 +226,23 @@ export default function StudioPage() {
   const effectiveAccommodation =
     sizingMode === 'SML_3TIER' && !hasManualOverride
       ? smlData.combinedAccommodationRate
+      : sizingMode === 'EN1729' && !hasManualOverride
+      ? en1729Data.combinedAccommodationRate
       : sizingMode === 'ADJUSTABLE'
       ? mismatch.adjustableAccommodationRate
       : mismatch.accommodationRate;
+
+  const activeCohort = cohorts.find((c) => c.id === selectedCohortId);
+  const materialSpec = useMemo(
+    () =>
+      computeStructuralMaterialSpec(
+        students,
+        activeCohort?.stage ?? 'PRIMARY',
+        inclusiveVariant,
+        activeDimensions
+      ),
+    [students, activeCohort?.stage, inclusiveVariant, activeDimensions]
+  );
 
   const mannequinStudent = useMemo(() => {
     if (students.length === 0) {
@@ -238,6 +300,7 @@ export default function StudioPage() {
           furnitureType,
           sizingMode,
           inclusiveVariant,
+          adaptiveOptions: inclusiveVariant !== 'NONE' ? adaptiveOptions : undefined,
           rules,
         }),
       });
@@ -250,7 +313,6 @@ export default function StudioPage() {
     }
   }
 
-  const activeCohort = cohorts.find((c) => c.id === selectedCohortId);
   const tierAccentHex =
     sizingMode === 'SML_3TIER'
       ? activeTierView === 'S'
@@ -258,6 +320,8 @@ export default function StudioPage() {
         : activeTierView === 'M'
         ? '#1B3BF5'
         : '#C93B14'
+      : sizingMode === 'EN1729'
+      ? (en1729Data.buckets.find((b) => b.markInfo.mark === activeEnMarkView) ?? en1729Data.buckets[0])?.markInfo.colorHex ?? '#1B3BF5'
       : '#1B3BF5';
 
   const modeTabs: { id: CockpitMode; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -433,18 +497,57 @@ export default function StudioPage() {
                   ))}
                 </div>
               )}
+
+              {sizingMode === 'EN1729' && inclusiveVariant === 'NONE' && (
+                <div className="space-y-2 pt-1">
+                  <div className="flex flex-wrap gap-1.5">
+                    {en1729Data.buckets.map((b) => {
+                      const isSel =
+                        (activeEnMarkView ?? en1729Data.buckets[0]?.markInfo.mark) === b.markInfo.mark;
+                      return (
+                        <button
+                          key={b.markInfo.mark}
+                          type="button"
+                          onClick={() => setActiveEnMarkView(b.markInfo.mark)}
+                          className={`px-2 py-1.5 rounded-lg text-xs font-mono flex items-center gap-1.5 transition-colors ${
+                            isSel ? 'bg-ergo-soft ring-1 ring-ergo font-bold' : 'bg-subtle hover:bg-subtle/80'
+                          }`}
+                        >
+                          <span
+                            className="w-2.5 h-2.5 rounded-full"
+                            style={{ backgroundColor: b.markInfo.colorHex }}
+                          />
+                          <span>#{b.markInfo.mark}</span>
+                          <span className="text-ink-muted">({b.studentCount})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[11px] text-ink-secondary leading-snug">
+                    {isAr ? en1729Data.procurementSummaryAr : en1729Data.procurementSummaryEn}
+                  </p>
+                </div>
+              )}
             </div>
 
-            {/* 3. Special-Needs Profile Pills */}
+            {/* 3. Special-Needs Profile Pills + Adaptive Hardware Toggles */}
             <div className="space-y-2 pt-3 border-t border-hairline">
-              <div className="text-xs font-semibold text-ink-primary">{t.studio.inclusiveVariant}</div>
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-xs font-semibold text-ink-primary">{t.studio.inclusiveVariant}</span>
+                {en1729Data.inclusiveStudentsCount > 0 && (
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cad-soft text-cad text-[10px] font-mono font-semibold">
+                    <Accessibility className="w-3 h-3" />
+                    {en1729Data.inclusiveStudentsCount}
+                  </span>
+                )}
+              </div>
               <div className="flex flex-wrap gap-1.5">
-                {(['NONE', 'WHEELCHAIR', 'ADHD', 'LUMBAR', 'LOW_VISION'] as SpecialNeedsProfile[]).map((sp) => (
+                {ALL_SPECIAL_NEEDS.map((sp) => (
                   <button
                     key={sp}
                     type="button"
                     onClick={() => setInclusiveVariant(sp)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                    className={`px-2 py-1 rounded-md text-[11px] font-medium transition-colors ${
                       inclusiveVariant === sp
                         ? 'bg-cad text-white'
                         : 'bg-subtle text-ink-secondary hover:text-ink-primary'
@@ -453,15 +556,75 @@ export default function StudioPage() {
                     {sp === 'NONE'
                       ? isAr ? 'قياسي' : 'Standard'
                       : sp === 'WHEELCHAIR'
-                      ? isAr ? 'كرسي متحرك ADA' : 'Wheelchair ADA'
+                      ? isAr ? 'كرسي متحرك ADA' : 'Wheelchair'
+                      : sp === 'MOTOR_SUPPORT'
+                      ? isAr ? 'دعم حركي' : 'Motor Support'
                       : sp === 'ADHD'
-                      ? 'ADHD'
+                      ? 'ADHD/ASD'
                       : sp === 'LUMBAR'
                       ? isAr ? 'قطني 110°' : 'Lumbar 110°'
                       : isAr ? 'بصر WCAG' : 'Low-Vision'}
                   </button>
                 ))}
               </div>
+
+              {inclusiveVariant === 'WHEELCHAIR' && (
+                <div className="space-y-1 pt-1 text-[11px]">
+                  <label className="flex items-center justify-between px-2 py-1 rounded bg-subtle cursor-pointer">
+                    <span>{t.calculator.ergonomicCutout}</span>
+                    <input
+                      type="checkbox"
+                      checked={hasErgonomicCutout}
+                      onChange={(e) => setHasErgonomicCutout(e.target.checked)}
+                      className="accent-[var(--accent-brand)]"
+                    />
+                  </label>
+                  <label className="flex items-center justify-between px-2 py-1 rounded bg-subtle cursor-pointer">
+                    <span>{t.calculator.tiltableSurface}</span>
+                    <input
+                      type="checkbox"
+                      checked={hasTiltableTop}
+                      onChange={(e) => setHasTiltableTop(e.target.checked)}
+                      className="accent-[var(--accent-brand)]"
+                    />
+                  </label>
+                </div>
+              )}
+
+              {inclusiveVariant === 'MOTOR_SUPPORT' && (
+                <div className="space-y-1 pt-1 text-[11px]">
+                  <label className="flex items-center justify-between px-2 py-1 rounded bg-subtle cursor-pointer">
+                    <span>{t.calculator.headrestHarness}</span>
+                    <input
+                      type="checkbox"
+                      checked={hasHeadrestAndHarness}
+                      onChange={(e) => setHasHeadrestAndHarness(e.target.checked)}
+                      className="accent-[var(--accent-brand)]"
+                    />
+                  </label>
+                  <label className="flex items-center justify-between px-2 py-1 rounded bg-subtle cursor-pointer">
+                    <span>{t.calculator.adjustableFootrest}</span>
+                    <input
+                      type="checkbox"
+                      checked={hasAdjustableFootrest}
+                      onChange={(e) => setHasAdjustableFootrest(e.target.checked)}
+                      className="accent-[var(--accent-brand)]"
+                    />
+                  </label>
+                </div>
+              )}
+
+              {inclusiveVariant === 'ADHD' && (
+                <label className="flex items-center justify-between px-2 py-1 rounded bg-subtle cursor-pointer text-[11px]">
+                  <span>{t.calculator.activeWobbleSeat}</span>
+                  <input
+                    type="checkbox"
+                    checked={hasActiveWobbleSeat}
+                    onChange={(e) => setHasActiveWobbleSeat(e.target.checked)}
+                    className="accent-[var(--accent-brand)]"
+                  />
+                </label>
+              )}
             </div>
 
             {/* 4. Material Swatches */}
@@ -532,12 +695,13 @@ export default function StudioPage() {
                 title={`${activeCohort?.wilayaName ?? 'Cohort'} — ${t.studio.types[furnitureType]}`}
                 cohortLabel={`${activeCohort?.classroomLabel ?? ''} (N=${students.length})`}
                 locale={locale}
+                materialSpec={materialSpec}
               />
             ) : (
               <ParametricCanvas
                 dimensions={activeDimensions}
                 furnitureType={furnitureType}
-                finish={finish}
+                finish={inclusiveVariant === 'LOW_VISION' ? 'WCAG_MATTE' : finish}
                 renderMode={cockpitMode}
                 cameraPreset={cameraPreset}
                 showDimensions={showDimensions}
@@ -545,6 +709,7 @@ export default function StudioPage() {
                 mannequinStudent={mannequinStudent}
                 tierAccentHex={tierAccentHex}
                 darkStage={theme === 'dark'}
+                steelTubeDiaMm={materialSpec.steelTubeDiaMm}
               />
             )}
 
@@ -703,6 +868,39 @@ export default function StudioPage() {
                     <span className="text-ink-primary font-semibold">{val}</span>
                   </div>
                 ))}
+              </div>
+            </div>
+
+            {/* Cohort Weight & EN 1729-2 Material Engineering Card */}
+            <div className="space-y-2 pt-3 border-t border-hairline text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-ink-primary flex items-center gap-1.5">
+                  <Wrench className="w-3.5 h-3.5 text-timber" />
+                  <span>{t.studio.weightMaterialTitle}</span>
+                </span>
+                <span className="font-mono font-bold text-cad tabular-nums whitespace-nowrap shrink-0">
+                  {materialSpec.designStaticLoadKg} kg
+                </span>
+              </div>
+              <div className="flex items-center justify-between font-mono text-[11px] bg-subtle px-2.5 py-1.5 rounded-md tabular-nums">
+                <span className="text-ink-secondary flex items-center gap-1">
+                  <Scale className="w-3 h-3 text-ergo" />
+                  P95 {materialSpec.p95WeightKg}kg
+                </span>
+                <span className="text-ink-primary font-semibold">
+                  Ø{materialSpec.steelTubeDiaMm}×{materialSpec.steelWallMm}mm
+                </span>
+              </div>
+              <div className="text-[11px] font-medium text-ergo leading-snug">
+                {isAr ? materialSpec.en1729LoadClassAr : materialSpec.en1729LoadClass}
+              </div>
+              {materialSpec.weightEscalated && (
+                <div className="p-2 rounded-md bg-warn-soft text-warn text-[11px] leading-snug">
+                  {t.studio.weightEscalated}
+                </div>
+              )}
+              <div className="text-[11px] text-ink-secondary leading-snug">
+                {isAr ? materialSpec.seatShellAr : materialSpec.seatShellEn}
               </div>
             </div>
             </div>

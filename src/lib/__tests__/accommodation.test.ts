@@ -8,6 +8,7 @@ import { computeFurnitureDimensions, type ComputedDimensionsMm } from '../ergono
 import {
   buildClassroomSeatingMap,
   classifyEn1729Mark,
+  computeEn1729Distribution,
   computeSmlTierAllocation,
   EN1729_SIZE_MARKS,
   evaluateCohortMismatch,
@@ -40,8 +41,14 @@ function makeStudent(
 }
 
 describe('EN 1729 classification, mismatch diagnostics, S/M/L allocation & seating map', () => {
-  it('classifies popliteal heights across all 7 EN 1729 size marks', () => {
-    expect(EN1729_SIZE_MARKS).toHaveLength(7);
+  it('classifies popliteal heights across all 8 official EN 1729-1:2015 size marks (Sizes 0–7)', () => {
+    expect(EN1729_SIZE_MARKS).toHaveLength(8);
+    expect(EN1729_SIZE_MARKS[0]).toMatchObject({ mark: 0, colorEn: 'White', seatHeightMm: 210, deskHeightMm: 400 });
+    expect(EN1729_SIZE_MARKS[3]).toMatchObject({ mark: 3, colorEn: 'Yellow', seatHeightMm: 350, deskHeightMm: 590 });
+    expect(EN1729_SIZE_MARKS[6]).toMatchObject({ mark: 6, colorEn: 'Blue', seatHeightMm: 460, deskHeightMm: 760 });
+    expect(EN1729_SIZE_MARKS[7]).toMatchObject({ mark: 7, colorEn: 'Brown', seatHeightMm: 510, deskHeightMm: 820 });
+
+    expect(classifyEn1729Mark(19).mark).toBe(0); // 210 mm
     expect(classifyEn1729Mark(24).mark).toBe(1); // 260 mm
     expect(classifyEn1729Mark(29).mark).toBe(2); // 310 mm
     expect(classifyEn1729Mark(33).mark).toBe(3); // 350 mm
@@ -49,6 +56,25 @@ describe('EN 1729 classification, mismatch diagnostics, S/M/L allocation & seati
     expect(classifyEn1729Mark(41).mark).toBe(5); // 430 mm
     expect(classifyEn1729Mark(44).mark).toBe(6); // 460 mm
     expect(classifyEn1729Mark(49).mark).toBe(7); // 510 mm
+  });
+
+  it('computes real EN 1729 bulk classroom distribution counts + inclusive stations', () => {
+    const cohort = [
+      makeStudent('P1', 126, 'NONE'),
+      makeStudent('P2', 130, 'NONE'),
+      makeStudent('P3', 142, 'NONE'),
+      makeStudent('P4', 146, 'NONE'),
+      makeStudent('WC1', 140, 'WHEELCHAIR'),
+      makeStudent('M1', 135, 'MOTOR_SUPPORT'),
+    ];
+    const dist = computeEn1729Distribution(cohort, 'SET');
+    expect(dist.totalStudents).toBe(6);
+    expect(dist.standardStudentsCount).toBe(4);
+    expect(dist.inclusiveStudentsCount).toBe(2);
+    expect(dist.buckets.reduce((a, b) => a + b.studentCount, 0)).toBe(4);
+    expect(dist.procurementSummaryEn).toContain('Inclusive');
+    expect(dist.procurementSummaryAr).toContain('محطة دامجة');
+    expect(dist.combinedAccommodationRate).toBeGreaterThan(70);
   });
 
   it('detects every individual ergonomic mismatch cause and confirms ±50 mm adjustability recovery', () => {

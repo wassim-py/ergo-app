@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getWilayaByCode } from '@/lib/data/wilayas';
+import { ALL_STAGES, type Stage } from '@/lib/anthropometry/validation';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +16,13 @@ export async function GET() {
         select: { id: true, accommodationRate: true, title: true },
       },
       students: {
-        select: { stature: true, poplitealHeight: true, hasOutlierWarning: true },
+        select: {
+          stature: true,
+          poplitealHeight: true,
+          weightKg: true,
+          specialNeedsProfile: true,
+          hasOutlierWarning: true,
+        },
       },
     },
   });
@@ -25,6 +32,15 @@ export async function GET() {
     const meanStature = n
       ? Math.round((c.students.reduce((a, s) => a + s.stature, 0) / n) * 10) / 10
       : 0;
+    const weights = c.students
+      .map((s) => s.weightKg)
+      .filter((w): w is number => typeof w === 'number' && Number.isFinite(w) && w > 0);
+    const meanWeightKg = weights.length
+      ? Math.round((weights.reduce((a, w) => a + w, 0) / weights.length) * 10) / 10
+      : 0;
+    const inclusiveCount = c.students.filter(
+      (s) => s.specialNeedsProfile && s.specialNeedsProfile !== 'NONE'
+    ).length;
     const outliersCount = c.students.filter((s) => s.hasOutlierWarning).length;
     return {
       id: c.id,
@@ -41,6 +57,8 @@ export async function GET() {
       designCount: c._count.designs,
       surveyCount: c._count.surveys,
       meanStature,
+      meanWeightKg,
+      inclusiveCount,
       outliersCount,
       latestAccommodationRate: c.designs[0]?.accommodationRate ?? null,
       latestDesignId: c.designs[0]?.id ?? null,
@@ -56,6 +74,10 @@ export async function POST(req: NextRequest) {
     const wilayaCode = String(body.wilayaCode || '16').padStart(2, '0');
     const wilaya = getWilayaByCode(wilayaCode);
 
+    const stage: Stage = ALL_STAGES.includes(body.stage as Stage)
+      ? (body.stage as Stage)
+      : 'PRIMARY';
+
     const cohort = await prisma.cohort.create({
       data: {
         name: String(body.name || 'New Anthropometric Cohort').trim(),
@@ -63,7 +85,7 @@ export async function POST(req: NextRequest) {
         wilayaCode,
         wilayaName: wilaya?.nameEn ?? String(body.wilayaName || 'Algiers'),
         schoolName: String(body.schoolName || 'Pilot School').trim(),
-        stage: ['PRIMARY', 'MIDDLE', 'SECONDARY'].includes(body.stage) ? body.stage : 'PRIMARY',
+        stage,
         classroomLabel: String(body.classroomLabel || 'Class-A').trim(),
         sittingMinutes: Number(body.sittingMinutes) || 45,
       },

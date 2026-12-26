@@ -21,9 +21,12 @@ import {
   type CameraEstimatedMeasurements,
 } from '@/components/cohorts/CameraMeasureModal';
 import { AnatomicalBodyMap } from '@/components/cohorts/AnatomicalBodyMap';
-import type {
-  AnthropometricKey,
-  SpecialNeedsProfile,
+import {
+  ALL_SPECIAL_NEEDS,
+  estimateExpectedWeightKg,
+  type AnthropometricKey,
+  type SpecialNeedsProfile,
+  type Stage,
 } from '@/lib/anthropometry/validation';
 
 interface StudentRow {
@@ -55,7 +58,7 @@ interface CohortDetail {
   wilayaCode: string;
   wilayaName: string;
   schoolName: string;
-  stage: 'PRIMARY' | 'MIDDLE' | 'SECONDARY';
+  stage: Stage;
   classroomLabel: string;
   students: StudentRow[];
 }
@@ -84,7 +87,7 @@ export default function CohortDetailPage({ params }: { params: { id: string } })
     hipBreadthSit: '27.4',
     thighThickness: '11.8',
     kneeHeightSit: '43.1',
-    weightKg: '',
+    weightKg: '31.3',
     trunkLength: '',
     thighLength: '',
     lowerLegLength: '',
@@ -94,6 +97,10 @@ export default function CohortDetailPage({ params }: { params: { id: string } })
     elbowToElbowBreadth: '',
     sittingShoulderHeight: '',
     buttockKneeLength: '',
+    wheelchairSeatHeight: '48',
+    wheelchairArmrestHeight: '68',
+    wheelchairWidth: '65',
+    forwardReach: '42',
   });
 
   const loadCohort = useCallback(async () => {
@@ -107,9 +114,11 @@ export default function CohortDetailPage({ params }: { params: { id: string } })
   }, [loadCohort]);
 
   function applyCameraEstimate(est: CameraEstimatedMeasurements) {
+    const estW = estimateExpectedWeightKg(est.stature, cohort?.stage ?? 'PRIMARY');
     setForm((prev) => ({
       ...prev,
       stature: String(est.stature),
+      weightKg: String(estW),
       poplitealHeight: String(est.poplitealHeight),
       sittingHeight: String(est.sittingHeight),
       buttockPoplitealLen: String(est.buttockPoplitealLen),
@@ -124,6 +133,8 @@ export default function CohortDetailPage({ params }: { params: { id: string } })
   async function handleAddStudent(e: React.FormEvent) {
     e.preventDefault();
     const numOrNull = (val: string) => (val.trim() ? Number(val) : null);
+    const isAdaptiveProfile =
+      form.specialNeedsProfile === 'WHEELCHAIR' || form.specialNeedsProfile === 'MOTOR_SUPPORT';
     const res = await fetch(`/api/cohorts/${params.id}/students`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -134,6 +145,7 @@ export default function CohortDetailPage({ params }: { params: { id: string } })
         specialNeedsProfile: form.specialNeedsProfile,
         captureMethod: form.captureMethod,
         stature: Number(form.stature),
+        weightKg: numOrNull(form.weightKg),
         sittingHeight: Number(form.sittingHeight),
         poplitealHeight: Number(form.poplitealHeight),
         buttockPoplitealLen: Number(form.buttockPoplitealLen),
@@ -141,7 +153,6 @@ export default function CohortDetailPage({ params }: { params: { id: string } })
         hipBreadthSit: Number(form.hipBreadthSit),
         thighThickness: Number(form.thighThickness),
         kneeHeightSit: Number(form.kneeHeightSit),
-        weightKg: numOrNull(form.weightKg),
         trunkLength: numOrNull(form.trunkLength),
         thighLength: numOrNull(form.thighLength),
         lowerLegLength: numOrNull(form.lowerLegLength),
@@ -151,6 +162,10 @@ export default function CohortDetailPage({ params }: { params: { id: string } })
         elbowToElbowBreadth: numOrNull(form.elbowToElbowBreadth),
         sittingShoulderHeight: numOrNull(form.sittingShoulderHeight),
         buttockKneeLength: numOrNull(form.buttockKneeLength),
+        wheelchairSeatHeight: isAdaptiveProfile ? numOrNull(form.wheelchairSeatHeight) : null,
+        wheelchairArmrestHeight: isAdaptiveProfile ? numOrNull(form.wheelchairArmrestHeight) : null,
+        wheelchairWidth: isAdaptiveProfile ? numOrNull(form.wheelchairWidth) : null,
+        forwardReach: isAdaptiveProfile ? numOrNull(form.forwardReach) : null,
       }),
     });
 
@@ -341,7 +356,7 @@ export default function CohortDetailPage({ params }: { params: { id: string } })
                   onChange={(e) => setForm({ ...form, specialNeedsProfile: e.target.value })}
                   className="w-full px-2.5 py-1.5 rounded-lg border border-hairline bg-canvas text-xs"
                 >
-                  {(['NONE', 'WHEELCHAIR', 'ADHD', 'LUMBAR', 'LOW_VISION'] as SpecialNeedsProfile[]).map((sp) => (
+                  {ALL_SPECIAL_NEEDS.map((sp) => (
                     <option key={sp} value={sp}>{t.specialNeeds[sp]}</option>
                   ))}
                 </select>
@@ -350,6 +365,7 @@ export default function CohortDetailPage({ params }: { params: { id: string } })
               {(
                 [
                   ['stature', t.measurements.stature],
+                  ['weightKg', t.measurements.weightKg],
                   ['sittingHeight', t.measurements.sittingHeight],
                   ['poplitealHeight', t.measurements.poplitealHeight],
                   ['buttockPoplitealLen', t.measurements.buttockPoplitealLen],
@@ -364,7 +380,11 @@ export default function CohortDetailPage({ params }: { params: { id: string } })
                   <div key={field}>
                     <label
                       className={`block text-xs font-medium mb-1 truncate ${
-                        isActive ? 'text-ergo font-semibold' : 'text-ink-secondary'
+                        isActive
+                          ? 'text-ergo font-semibold'
+                          : field === 'weightKg'
+                          ? 'text-cad font-semibold'
+                          : 'text-ink-secondary'
                       }`}
                       title={label}
                     >
@@ -376,7 +396,19 @@ export default function CohortDetailPage({ params }: { params: { id: string } })
                       required
                       value={form[field]}
                       onFocus={() => setActiveField(field)}
-                      onChange={(e) => setForm({ ...form, [field]: e.target.value })}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (field === 'stature') {
+                          const num = Number(val);
+                          const suggestedW =
+                            Number.isFinite(num) && num > 75
+                              ? String(estimateExpectedWeightKg(num, cohort?.stage ?? 'PRIMARY'))
+                              : form.weightKg;
+                          setForm({ ...form, stature: val, weightKg: suggestedW });
+                        } else {
+                          setForm({ ...form, [field]: val });
+                        }
+                      }}
                       className={`w-full px-2.5 py-1.5 rounded-lg border bg-canvas text-xs font-mono tabular-nums ${
                         isActive ? 'border-ergo ring-1 ring-ergo' : 'border-hairline'
                       }`}
@@ -388,7 +420,6 @@ export default function CohortDetailPage({ params }: { params: { id: string } })
               {entryMode === 'FULL' &&
                 (
                   [
-                    ['weightKg', t.measurements.weightKg],
                     ['trunkLength', t.measurements.trunkLength],
                     ['thighLength', t.measurements.thighLength],
                     ['lowerLegLength', t.measurements.lowerLegLength],
@@ -417,6 +448,38 @@ export default function CohortDetailPage({ params }: { params: { id: string } })
                 ))}
             </div>
 
+            {(form.specialNeedsProfile === 'WHEELCHAIR' ||
+              form.specialNeedsProfile === 'MOTOR_SUPPORT') && (
+              <div className="p-3.5 rounded-xl bg-cad-soft/60 border border-cad/25 space-y-2.5">
+                <div className="text-xs font-semibold text-cad">
+                  {t.cohorts.wheelchairParams}
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {(
+                    [
+                      ['wheelchairSeatHeight', t.measurements.wheelchairSeatHeight],
+                      ['wheelchairArmrestHeight', t.measurements.wheelchairArmrestHeight],
+                      ['wheelchairWidth', t.measurements.wheelchairWidth],
+                      ['forwardReach', t.measurements.forwardReach],
+                    ] as const
+                  ).map(([field, label]) => (
+                    <div key={field}>
+                      <label className="block text-[11px] font-medium text-ink-secondary mb-1 truncate" title={label}>
+                        {label}
+                      </label>
+                      <input
+                        type="number"
+                        step="0.5"
+                        value={form[field]}
+                        onChange={(e) => setForm({ ...form, [field]: e.target.value })}
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-hairline bg-surface text-xs font-mono tabular-nums"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-hairline">
               <span className="text-xs text-ink-muted">
                 {isAr
@@ -444,6 +507,7 @@ export default function CohortDetailPage({ params }: { params: { id: string } })
                   <th className="py-2.5 px-2 text-start font-medium">{t.cohorts.sex}</th>
                   <th className="py-2.5 px-2 text-end font-mono font-medium">{t.cohorts.age}</th>
                   <th className="py-2.5 px-2 text-end font-mono font-medium">{isAr ? 'القامة' : 'Stature'}</th>
+                  <th className="py-2.5 px-2 text-end font-mono font-medium text-cad">{isAr ? 'الوزن (كغ)' : 'Weight (kg)'}</th>
                   <th className="py-2.5 px-2 text-end font-mono font-medium">{isAr ? 'المأبض' : 'Popliteal'}</th>
                   <th className="py-2.5 px-2 text-end font-mono font-medium">{isAr ? 'أرداف–مأبض' : 'BPL'}</th>
                   <th className="py-2.5 px-2 text-end font-mono font-medium">{isAr ? 'المرفق' : 'Elbow'}</th>
@@ -463,6 +527,7 @@ export default function CohortDetailPage({ params }: { params: { id: string } })
                     <td className="py-2.5 px-2">{s.sex === 'F' ? t.common.female : t.common.male}</td>
                     <td className="py-2.5 px-2 text-end font-mono tabular-nums">{s.age}</td>
                     <td className="py-2.5 px-2 text-end font-mono tabular-nums">{s.stature}</td>
+                    <td className="py-2.5 px-2 text-end font-mono tabular-nums font-semibold text-cad">{s.weightKg ?? '—'}</td>
                     <td className="py-2.5 px-2 text-end font-mono tabular-nums font-semibold text-ergo">{s.poplitealHeight}</td>
                     <td className="py-2.5 px-2 text-end font-mono tabular-nums">{s.buttockPoplitealLen}</td>
                     <td className="py-2.5 px-2 text-end font-mono tabular-nums">{s.sittingElbowHeight}</td>

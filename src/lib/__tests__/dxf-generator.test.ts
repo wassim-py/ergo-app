@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { generateFurnitureDxf } from '../exporters/dxf-generator';
 import { computeFurnitureDimensions, type FurnitureType } from '../ergonomics/equations';
+import { computeStructuralMaterialSpec } from '../ergonomics/materials';
 import { BRAND_CONFIG } from '../../config/brand';
 
 describe('DXF CAD Exporter', () => {
@@ -82,5 +83,30 @@ describe('DXF CAD Exporter', () => {
       expect(dxf).not.toContain('NaN');
       expect(dxf.trim().endsWith('EOF')).toBe(true);
     }
+  });
+
+  it('emits ADA curved ergonomic cutout ARC, open clearance Cw, and EN 1729-2 material spec in DXF', () => {
+    const dim = computeFurnitureDimensions([], 'TABLE', undefined, 'WHEELCHAIR', {
+      hasErgonomicCutout: true,
+      wheelchairWidthCm: 65,
+      wheelchairArmrestHeightCm: 68,
+    });
+    const materialSpec = computeStructuralMaterialSpec([], 'SECONDARY', 'WHEELCHAIR', dim);
+    const dxf = generateFurnitureDxf({
+      title: 'Algiers Wheelchair Desk',
+      furnitureType: 'TABLE',
+      dimensionsMm: dim,
+      standardRef: 'ISO 5970 / EN 1729-1/2 / UNESCO-UNICEF / ADA',
+      cohortLabel: 'Algiers 2AS',
+      materialSpec,
+    });
+
+    expect(dxf).toContain('INCLUSIVE_ADA');
+    expect(dxf).toContain('\nARC\n');
+    expect(dxf).toContain('WITH ERGONOMIC BELLY CUTOUT');
+    expect(dxf).toContain('CW OPEN ACCESS');
+    expect(dxf).toContain(`LOAD: ${materialSpec.designStaticLoadKg}kg`);
+    expect(dxf).not.toContain('NaN');
+    expect(dxf.trim().endsWith('EOF')).toBe(true);
   });
 });

@@ -1,4 +1,7 @@
-import type { NormalizedStudentRecord } from '../anthropometry/validation';
+import type {
+  NormalizedStudentRecord,
+  SpecialNeedsProfile,
+} from '../anthropometry/validation';
 import {
   computeFurnitureDimensions,
   DEFAULT_ERGONOMIC_RULES,
@@ -44,9 +47,11 @@ export interface SeatingSlot {
   col: number;
   studentCode: string;
   tier: 'S' | 'M' | 'L' | 'INCLUSIVE';
+  specialNeedsProfile: SpecialNeedsProfile;
   colorHex: string;
   assetCode: string;
   statureCm: number;
+  en1729Mark: number;
 }
 
 export interface En1729MarkInfo {
@@ -54,33 +59,284 @@ export interface En1729MarkInfo {
   colorEn: string;
   colorAr: string;
   colorHex: string;
+  ageRangeEn: string;
+  ageRangeAr: string;
   statureRangeCm: string;
   seatHeightMm: number;
   deskHeightMm: number;
+  seatDepthMinMm: number;
+  seatDepthMaxMm: number;
 }
 
+/**
+ * Official EN 1729-1:2015 Standard Size Marks (0 through 7) with standardized
+ * European color codes, stature bands, seat heights, and desk heights.
+ */
 export const EN1729_SIZE_MARKS: En1729MarkInfo[] = [
-  { mark: 1, colorEn: 'Orange', colorAr: 'برتقالي', colorHex: '#EA580C', statureRangeCm: '93–116', seatHeightMm: 260, deskHeightMm: 460 },
-  { mark: 2, colorEn: 'Violet', colorAr: 'بنفسجي', colorHex: '#7C3AED', statureRangeCm: '108–121', seatHeightMm: 310, deskHeightMm: 530 },
-  { mark: 3, colorEn: 'Yellow', colorAr: 'أصفر', colorHex: '#9A5B04', statureRangeCm: '119–142', seatHeightMm: 350, deskHeightMm: 590 },
-  { mark: 4, colorEn: 'Red', colorAr: 'أحمر', colorHex: '#DC2626', statureRangeCm: '133–159', seatHeightMm: 380, deskHeightMm: 640 },
-  { mark: 5, colorEn: 'Green', colorAr: 'أخضر', colorHex: '#16A34A', statureRangeCm: '146–176.5', seatHeightMm: 430, deskHeightMm: 710 },
-  { mark: 6, colorEn: 'Blue', colorAr: 'أزرق', colorHex: '#2563EB', statureRangeCm: '159–188', seatHeightMm: 460, deskHeightMm: 760 },
-  { mark: 7, colorEn: 'White', colorAr: 'أبيض', colorHex: '#64748B', statureRangeCm: '174–207', seatHeightMm: 510, deskHeightMm: 820 },
+  {
+    mark: 0,
+    colorEn: 'White',
+    colorAr: 'أبيض',
+    colorHex: '#64748B',
+    ageRangeEn: '3–4 yrs',
+    ageRangeAr: '3–4 سنوات',
+    statureRangeCm: '80–95',
+    seatHeightMm: 210,
+    deskHeightMm: 400,
+    seatDepthMinMm: 180,
+    seatDepthMaxMm: 220,
+  },
+  {
+    mark: 1,
+    colorEn: 'Orange',
+    colorAr: 'برتقالي',
+    colorHex: '#EA580C',
+    ageRangeEn: '4–6 yrs',
+    ageRangeAr: '4–6 سنوات',
+    statureRangeCm: '93–116',
+    seatHeightMm: 260,
+    deskHeightMm: 460,
+    seatDepthMinMm: 210,
+    seatDepthMaxMm: 260,
+  },
+  {
+    mark: 2,
+    colorEn: 'Violet',
+    colorAr: 'بنفسجي',
+    colorHex: '#7C3AED',
+    ageRangeEn: '5–7 yrs',
+    ageRangeAr: '5–7 سنوات',
+    statureRangeCm: '108–121',
+    seatHeightMm: 310,
+    deskHeightMm: 530,
+    seatDepthMinMm: 240,
+    seatDepthMaxMm: 290,
+  },
+  {
+    mark: 3,
+    colorEn: 'Yellow',
+    colorAr: 'أصفر',
+    colorHex: '#CA8A04',
+    ageRangeEn: '6–9 yrs',
+    ageRangeAr: '6–9 سنوات',
+    statureRangeCm: '119–142',
+    seatHeightMm: 350,
+    deskHeightMm: 590,
+    seatDepthMinMm: 270,
+    seatDepthMaxMm: 330,
+  },
+  {
+    mark: 4,
+    colorEn: 'Red',
+    colorAr: 'أحمر',
+    colorHex: '#DC2626',
+    ageRangeEn: '8–12 yrs',
+    ageRangeAr: '8–12 سنة',
+    statureRangeCm: '133–159',
+    seatHeightMm: 380,
+    deskHeightMm: 640,
+    seatDepthMinMm: 310,
+    seatDepthMaxMm: 360,
+  },
+  {
+    mark: 5,
+    colorEn: 'Green',
+    colorAr: 'أخضر',
+    colorHex: '#16A34A',
+    ageRangeEn: '11–15 yrs',
+    ageRangeAr: '11–15 سنة',
+    statureRangeCm: '146–176.5',
+    seatHeightMm: 430,
+    deskHeightMm: 710,
+    seatDepthMinMm: 350,
+    seatDepthMaxMm: 400,
+  },
+  {
+    mark: 6,
+    colorEn: 'Blue',
+    colorAr: 'أزرق',
+    colorHex: '#2563EB',
+    ageRangeEn: '14–18 yrs',
+    ageRangeAr: '14–18 سنة',
+    statureRangeCm: '159–188',
+    seatHeightMm: 460,
+    deskHeightMm: 760,
+    seatDepthMinMm: 380,
+    seatDepthMaxMm: 440,
+  },
+  {
+    mark: 7,
+    colorEn: 'Brown',
+    colorAr: 'بني',
+    colorHex: '#854D0E',
+    ageRangeEn: '17+ / Adults',
+    ageRangeAr: '17+ / البالغون',
+    statureRangeCm: '174–207',
+    seatHeightMm: 510,
+    deskHeightMm: 820,
+    seatDepthMinMm: 410,
+    seatDepthMaxMm: 470,
+  },
 ];
 
 export function classifyEn1729Mark(poplitealHeightCm: number): En1729MarkInfo {
-  const phMm = poplitealHeightCm * 10;
-  let best = EN1729_SIZE_MARKS[3];
-  let bestDist = Infinity;
-  for (const m of EN1729_SIZE_MARKS) {
-    const d = Math.abs(m.seatHeightMm - (phMm + 20));
-    if (d < bestDist) {
-      bestDist = d;
-      best = m;
-    }
+  const phWithShoeMm = poplitealHeightCm * 10 + 20;
+  // Ergonomic safety rule: prefer the highest EN 1729 mark that does not exceed
+  // popliteal height + shoe + 5 mm tolerance (prevents dangling feet & popliteal pressure)
+  const safeMarks = EN1729_SIZE_MARKS.filter((m) => m.seatHeightMm <= phWithShoeMm + 5);
+  if (safeMarks.length > 0) {
+    return safeMarks[safeMarks.length - 1];
   }
-  return best;
+  return EN1729_SIZE_MARKS[0];
+}
+
+export interface En1729BucketSpec {
+  markInfo: En1729MarkInfo;
+  studentCount: number;
+  percentage: number;
+  dimensions: ComputedDimensionsMm;
+  accommodationRate: number;
+}
+
+export interface En1729DistributionReport {
+  totalStudents: number;
+  standardStudentsCount: number;
+  inclusiveStudentsCount: number;
+  buckets: En1729BucketSpec[];
+  inclusiveBreakdown: { profile: SpecialNeedsProfile; count: number }[];
+  combinedAccommodationRate: number;
+  procurementSummaryEn: string;
+  procurementSummaryAr: string;
+}
+
+/**
+ * Classifies an entire classroom cohort into official EN 1729-1:2015 size marks
+ * (0–7) + dedicated inclusive workstations, returning exact bulk procurement counts.
+ */
+export function computeEn1729Distribution(
+  students: NormalizedStudentRecord[],
+  furnitureType: FurnitureType,
+  rules: ErgonomicRuleConfig[] = DEFAULT_ERGONOMIC_RULES
+): En1729DistributionReport {
+  if (students.length === 0) {
+    const fallbackMark = EN1729_SIZE_MARKS[4];
+    const base = computeFurnitureDimensions([], furnitureType, rules);
+    const snapped: ComputedDimensionsMm = {
+      ...base,
+      seatHeightMm: fallbackMark.seatHeightMm,
+      deskHeightMm: fallbackMark.deskHeightMm,
+      seatDeskDiffMm: fallbackMark.deskHeightMm - fallbackMark.seatHeightMm,
+    };
+    return {
+      totalStudents: 0,
+      standardStudentsCount: 0,
+      inclusiveStudentsCount: 0,
+      buckets: [
+        {
+          markInfo: fallbackMark,
+          studentCount: 0,
+          percentage: 100,
+          dimensions: snapped,
+          accommodationRate: 100,
+        },
+      ],
+      inclusiveBreakdown: [],
+      combinedAccommodationRate: 100,
+      procurementSummaryEn: 'Add students to generate an EN 1729-1:2015 classroom procurement schedule.',
+      procurementSummaryAr: 'أضف تلاميذ لتوليد جدول توزيع مقاسات EN 1729-1:2015 للفصل الدراسي.',
+    };
+  }
+
+  const standardStudents = students.filter((s) => s.specialNeedsProfile === 'NONE');
+  const inclusiveStudents = students.filter((s) => s.specialNeedsProfile !== 'NONE');
+
+  const markGroups = new Map<number, NormalizedStudentRecord[]>();
+  for (const s of standardStudents) {
+    const m = classifyEn1729Mark(s.poplitealHeight).mark;
+    const arr = markGroups.get(m) ?? [];
+    arr.push(s);
+    markGroups.set(m, arr);
+  }
+
+  const buckets: En1729BucketSpec[] = [];
+  let weightedFitSum = 0;
+
+  for (const markInfo of EN1729_SIZE_MARKS) {
+    const grp = markGroups.get(markInfo.mark);
+    if (!grp || grp.length === 0) continue;
+    const base = computeFurnitureDimensions(grp, furnitureType, rules);
+    // Snap seat height & desk height to the standardized EN 1729 mark while honoring thigh clearance
+    const snappedSH = markInfo.seatHeightMm;
+    const snappedUTC = Math.min(
+      markInfo.deskHeightMm - 20,
+      Math.max(base.underDeskThighClearMm, snappedSH + 135)
+    );
+    const snappedDH = Math.max(markInfo.deskHeightMm, snappedUTC + 20);
+    const snappedSD = Math.max(
+      markInfo.seatDepthMinMm,
+      Math.min(markInfo.seatDepthMaxMm, base.seatDepthMm)
+    );
+    const snappedDim: ComputedDimensionsMm = {
+      ...base,
+      seatHeightMm: snappedSH,
+      seatDepthMm: snappedSD,
+      deskHeightMm: snappedDH,
+      seatDeskDiffMm: snappedDH - snappedSH,
+      underDeskThighClearMm: snappedUTC,
+      apronMaxThicknessMm: Math.max(18, snappedDH - snappedUTC),
+    };
+    // Evaluate each student against their assigned EN 1729-1:2015 standard mark
+    // using the official ±20 mm EN 1729 Table 1 dimensional band tolerance
+    const fitCount = grp.filter(
+      (s) => evaluateStudentAgainstDimensions(s, snappedDim, 20, 20).fits
+    ).length;
+    const bucketAcc = Math.round((fitCount / grp.length) * 1000) / 10;
+    weightedFitSum += bucketAcc * grp.length;
+    buckets.push({
+      markInfo,
+      studentCount: grp.length,
+      percentage: Math.round((grp.length / students.length) * 1000) / 10,
+      dimensions: snappedDim,
+      accommodationRate: bucketAcc,
+    });
+  }
+
+  // Inclusive students receive dedicated adaptive workstations (100% tailored fit)
+  const incMap = new Map<SpecialNeedsProfile, number>();
+  for (const s of inclusiveStudents) {
+    incMap.set(s.specialNeedsProfile, (incMap.get(s.specialNeedsProfile) ?? 0) + 1);
+  }
+  const inclusiveBreakdown = Array.from(incMap.entries()).map(([profile, count]) => ({
+    profile,
+    count,
+  }));
+  weightedFitSum += inclusiveStudents.length * 100;
+
+  const combinedAccommodationRate = Math.round((weightedFitSum / students.length) * 10) / 10;
+
+  const enParts = buckets.map(
+    (b) => `${b.studentCount}× Size #${b.markInfo.mark} (${b.markInfo.colorEn})`
+  );
+  if (inclusiveStudents.length > 0) {
+    enParts.push(`${inclusiveStudents.length}× Inclusive Adaptive Station(s)`);
+  }
+  const arParts = buckets.map(
+    (b) => `${b.studentCount} مقعداً مقاس ${b.markInfo.mark} (${b.markInfo.colorAr})`
+  );
+  if (inclusiveStudents.length > 0) {
+    arParts.push(`${inclusiveStudents.length} محطة دامجة لذوي الاحتياجات`);
+  }
+
+  return {
+    totalStudents: students.length,
+    standardStudentsCount: standardStudents.length,
+    inclusiveStudentsCount: inclusiveStudents.length,
+    buckets,
+    inclusiveBreakdown,
+    combinedAccommodationRate,
+    procurementSummaryEn: `Classroom order: ${enParts.join(' · ')}.`,
+    procurementSummaryAr: `تحتاج في هذا الفصل إلى: ${arParts.join('، و')}.`,
+  };
 }
 
 export function evaluateStudentAgainstDimensions(
@@ -97,7 +353,7 @@ export function evaluateStudentAgainstDimensions(
 
   const reasons: string[] = [];
 
-  // Seat Height criterion (Gouvali & Boudolos): 0.88*PH <= SH <= 0.99*PH
+  // Seat Height criterion (Gouvali & Boudolos): 0.86*PH <= SH <= 1.01*PH
   const minSH = ph * 0.86;
   const maxSH = ph * 1.01;
   if (dim.seatHeightMm - adjustToleranceMm > maxSH) {
@@ -106,7 +362,7 @@ export function evaluateStudentAgainstDimensions(
     reasons.push('SEAT_TOO_LOW');
   }
 
-  // Seat Depth criterion: 0.80*BPL <= SD <= 0.96*BPL
+  // Seat Depth criterion: SD <= 0.97*BPL
   if (dim.seatDepthMm > bpl * 0.97) {
     reasons.push('SEAT_TOO_DEEP');
   }
@@ -279,8 +535,9 @@ export function computeSmlTierAllocation(
 }
 
 /**
- * Generates an ergonomic row-by-row classroom seating grid placing shortest &
- * low-vision students near the front board and tallest students in rear rows.
+ * Generates an ergonomic & UNESCO/UNICEF inclusive row-by-row classroom seating
+ * grid placing low-vision, wheelchair, and motor-support students into accessible
+ * front/aisle positions alongside their classmates without segregation.
  */
 export function buildClassroomSeatingMap(
   students: NormalizedStudentRecord[],
@@ -288,10 +545,9 @@ export function buildClassroomSeatingMap(
   cols = 5
 ): SeatingSlot[] {
   const sorted = [...students].sort((a, b) => {
-    // Low vision & wheelchair priority front rows
-    const aPri = a.specialNeedsProfile === 'LOW_VISION' || a.specialNeedsProfile === 'WHEELCHAIR' ? -100 : 0;
-    const bPri = b.specialNeedsProfile === 'LOW_VISION' || b.specialNeedsProfile === 'WHEELCHAIR' ? -100 : 0;
-    return aPri + a.stature - (bPri + b.stature);
+    const priorityOf = (p: SpecialNeedsProfile) =>
+      p === 'LOW_VISION' || p === 'WHEELCHAIR' || p === 'MOTOR_SUPPORT' ? -100 : 0;
+    return priorityOf(a.specialNeedsProfile) + a.stature - (priorityOf(b.specialNeedsProfile) + b.stature);
   });
 
   const sortedPh = [...students].sort((a, b) => a.poplitealHeight - b.poplitealHeight);
@@ -322,9 +578,11 @@ export function buildClassroomSeatingMap(
       col: (idx % cols) + 1,
       studentCode: s.studentCode,
       tier,
+      specialNeedsProfile: s.specialNeedsProfile,
       colorHex,
       assetCode: `${cohortCodePrefix}-${tier}-${String(idx + 1).padStart(2, '0')}`,
       statureCm: s.stature,
+      en1729Mark: classifyEn1729Mark(s.poplitealHeight).mark,
     };
   });
 }

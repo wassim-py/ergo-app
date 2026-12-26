@@ -30,7 +30,7 @@ model Cohort {
   wilayaCode     String
   wilayaName     String
   schoolName     String
-  stage          String                  // PRIMARY | MIDDLE | SECONDARY
+  stage          String                  // KINDERGARTEN | PRIMARY | MIDDLE | SECONDARY | UNIVERSITY
   classroomLabel String
   academicYear   String                  @default("2026-2027")
   sittingMinutes Int                     @default(45)
@@ -50,7 +50,7 @@ model StudentMeasurement {
   studentCode           String
   age                   Float
   sex                   String   // M | F
-  specialNeedsProfile   String   @default("NONE") // NONE | WHEELCHAIR | ADHD | LUMBAR | LOW_VISION
+  specialNeedsProfile   String   @default("NONE") // NONE | WHEELCHAIR | MOTOR_SUPPORT | LUMBAR | LOW_VISION | ADHD
   captureMethod         String   @default("MANUAL") // MANUAL | EXCEL | CAMERA
   // Core 8 measurements (cm)
   stature               Float
@@ -61,7 +61,7 @@ model StudentMeasurement {
   hipBreadthSit         Float
   thighThickness        Float
   kneeHeightSit         Float
-  // Extended 10 measurements (cm; kg for weightKg)
+  // Extended 9 measurements (cm) + Core Weight (kg)
   weightKg              Float?
   trunkLength           Float?
   thighLength           Float?
@@ -72,6 +72,11 @@ model StudentMeasurement {
   elbowToElbowBreadth   Float?
   sittingShoulderHeight Float?
   buttockKneeLength     Float?
+  // Inclusive / Wheelchair Adaptive Measurements (cm, optional)
+  wheelchairSeatHeight    Float?
+  wheelchairArmrestHeight Float?
+  wheelchairWidth         Float?
+  forwardReach            Float?
   hasOutlierWarning     Boolean  @default(false)
   outlierNotes          String?
   createdAt             DateTime @default(now())

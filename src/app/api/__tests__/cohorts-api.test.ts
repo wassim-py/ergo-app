@@ -117,6 +117,25 @@ describe('Cohorts, Students & Excel Import API routes', () => {
       stage: 'PRIMARY',
       sittingMinutes: 55,
     });
+
+    // Supports KINDERGARTEN and UNIVERSITY stages cleanly
+    const kgRes = await createCohort(
+      new NextRequest('http://localhost:3000/api/cohorts', {
+        method: 'POST',
+        body: JSON.stringify({ name: 'KG Pilot', wilayaCode: '13', stage: 'KINDERGARTEN' }),
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    expect((await kgRes.json()).cohort.stage).toBe('KINDERGARTEN');
+
+    const uniRes = await createCohort(
+      new NextRequest('http://localhost:3000/api/cohorts', {
+        method: 'POST',
+        body: JSON.stringify({ name: 'Uni Studio', wilayaCode: '06', stage: 'UNIVERSITY' }),
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    expect((await uniRes.json()).cohort.stage).toBe('UNIVERSITY');
   });
 
   it('GET and DELETE /api/cohorts/[id] handle 404 and 200 paths', async () => {
