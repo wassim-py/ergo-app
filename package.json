@@ -13,6 +13,9 @@
     "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@clerk/localizations": "^3.37.11",
+    "@clerk/nextjs": "^6.39.12",
+    "@clerk/themes": "^2.4.57",
     "@neon/config": "^1.19.0",
     "@neon/env": "^2.1.32",
     "@neondatabase/serverless": "^0.10.4",
@@ -24,7 +27,7 @@
     "framer-motion": "^11.18.2",
     "jose": "^5.9.6",
     "lucide-react": "^0.460.0",
-    "next": "14.2.15",
+    "next": "^14.2.35",
     "qrcode": "^1.5.4",
     "react": "18.3.1",
     "react-dom": "18.3.1",

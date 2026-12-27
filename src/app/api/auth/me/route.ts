@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
-import { clearSessionCookie, getActiveSession } from '@/lib/auth';
+import { clearSessionCookie, getActiveSessionWithMeta } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const user = await getActiveSession();
-  return NextResponse.json({ user });
+  const resolution = await getActiveSessionWithMeta();
+  return NextResponse.json(resolution);
 }
 
 export async function POST() {

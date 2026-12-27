@@ -14,7 +14,6 @@ import {
   Grid2x2,
   Languages,
   LayoutDashboard,
-  LogIn,
   Menu,
   Moon,
   Sun,
@@ -24,6 +23,7 @@ import {
 import { BRAND_CONFIG } from '@/config/brand';
 import { useAppSettings } from '@/i18n/LocaleProvider';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { ShellAuthControls } from '@/components/auth/ShellAuthControls';
 
 export type RoleType = 'ENGINEER' | 'DIRECTORATE' | 'FACTORY';
 
@@ -105,6 +105,7 @@ export function AppShell({
           </span>
         </Link>
         <div className="flex items-center gap-2">
+          <ShellAuthControls variant="mobile" onNavigate={() => setMobileMenuOpen(false)} />
           <button
             type="button"
             onClick={toggleLocale}
@@ -245,14 +246,10 @@ export function AppShell({
               <span>{theme === 'light' ? t.common.darkMode : t.common.lightMode}</span>
             </button>
           </div>
-          <Link
-            href="/login"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-subtle transition-colors"
-          >
-            <LogIn className="w-3.5 h-3.5" />
-            <span>{t.nav.login}</span>
-          </Link>
+          <ShellAuthControls
+            variant="sidebar"
+            onNavigate={() => setMobileMenuOpen(false)}
+          />
         </div>
       </aside>
 

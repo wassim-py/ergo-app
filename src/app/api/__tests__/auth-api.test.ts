@@ -184,9 +184,10 @@ describe('Auth API routes (login, register, demo-switch, me, logout)', () => {
     const mePostRes = await mePost();
     expect(mePostRes.status).toBe(200);
     expect(mockCookieStore.delete).toHaveBeenCalledWith('qawam_session');
+    expect(mockCookieStore.delete).toHaveBeenCalledWith('qawam_workspace_role');
 
     const logoutRes = await logoutPost();
     expect(logoutRes.status).toBe(200);
-    expect(mockCookieStore.delete).toHaveBeenCalledTimes(2);
+    expect(mockCookieStore.delete).toHaveBeenCalledTimes(4);
   });
 });

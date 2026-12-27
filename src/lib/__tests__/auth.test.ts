@@ -7,15 +7,28 @@ const mockCookieStore = {
 };
 
 const mockPrismaUserFindFirst = vi.fn();
+const mockPrismaUserFindUnique = vi.fn();
+const mockPrismaUserUpdate = vi.fn();
+const mockPrismaUserCreate = vi.fn();
+const mockClerkAuth = vi.fn();
+const mockClerkCurrentUser = vi.fn();
 
 vi.mock('next/headers', () => ({
   cookies: () => mockCookieStore,
+}));
+
+vi.mock('@clerk/nextjs/server', () => ({
+  auth: () => mockClerkAuth(),
+  currentUser: () => mockClerkCurrentUser(),
 }));
 
 vi.mock('../db', () => ({
   prisma: {
     user: {
       findFirst: (...args: unknown[]) => mockPrismaUserFindFirst(...args),
+      findUnique: (...args: unknown[]) => mockPrismaUserFindUnique(...args),
+      update: (...args: unknown[]) => mockPrismaUserUpdate(...args),
+      create: (...args: unknown[]) => mockPrismaUserCreate(...args),
     },
   },
 }));
@@ -23,6 +36,8 @@ vi.mock('../db', () => ({
 import {
   clearSessionCookie,
   getActiveSession,
+  getAuthenticatedSession,
+  getClerkSessionUser,
   setSessionCookie,
   signSessionToken,
   verifySessionToken,
@@ -119,5 +134,68 @@ describe('JWT session signing, cookie helpers, and fallback resolution', () => {
     const active = await getActiveSession();
     expect(active.userId).toBe('demo-engineer');
     expect(active.role).toBe('ENGINEER');
+  });
+
+  it('resolves and links an authenticated Clerk user by email while preserving external Prisma userId', async () => {
+    const prevPub = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+    const prevSec = process.env.CLERK_SECRET_KEY;
+    process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = 'pk_test_mock_key';
+    process.env.CLERK_SECRET_KEY = 'sk_test_mock_key';
+
+    try {
+      mockClerkAuth.mockResolvedValueOnce({ userId: 'user_clerk_99' });
+      mockCookieStore.get.mockReturnValue(undefined);
+      mockPrismaUserFindFirst.mockResolvedValueOnce(null);
+      mockClerkCurrentUser.mockResolvedValueOnce({
+        id: 'user_clerk_99',
+        firstName: 'Amel',
+        lastName: 'Bensalem',
+        username: 'amel',
+        primaryEmailAddress: { emailAddress: 'engineer@qawam.io' },
+        emailAddresses: [{ emailAddress: 'engineer@qawam.io' }],
+        publicMetadata: { role: 'ENGINEER' },
+      });
+      mockPrismaUserFindUnique.mockResolvedValueOnce({
+        id: 'prisma-u1',
+        email: 'engineer@qawam.io',
+        name: 'Dr. Amel Bensalem',
+        nameAr: 'د. آمال بن سالم',
+        role: 'ENGINEER',
+        wilayaCode: '18',
+        organization: 'Qawam Lab',
+        clerkUserId: null,
+      });
+      mockPrismaUserUpdate.mockResolvedValueOnce({
+        id: 'prisma-u1',
+        clerkUserId: 'user_clerk_99',
+        email: 'engineer@qawam.io',
+        name: 'Dr. Amel Bensalem',
+        nameAr: 'د. آمال بن سالم',
+        role: 'ENGINEER',
+        wilayaCode: '18',
+        organization: 'Qawam Lab',
+      });
+
+      const resolved = await getClerkSessionUser();
+      expect(resolved).toMatchObject({
+        userId: 'prisma-u1',
+        clerkUserId: 'user_clerk_99',
+        email: 'engineer@qawam.io',
+        role: 'ENGINEER',
+      });
+      expect(mockPrismaUserUpdate).toHaveBeenCalledWith({
+        where: { id: 'prisma-u1' },
+        data: { clerkUserId: 'user_clerk_99' },
+      });
+    } finally {
+      process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = prevPub;
+      process.env.CLERK_SECRET_KEY = prevSec;
+    }
+  });
+
+  it('returns null from getAuthenticatedSession when signed out', async () => {
+    mockCookieStore.get.mockReturnValue(undefined);
+    const strict = await getAuthenticatedSession();
+    expect(strict).toBeNull();
   });
 });

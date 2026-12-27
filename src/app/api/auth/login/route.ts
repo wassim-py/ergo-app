@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
   try {
     const { email, password } = await req.json();
     const user = await prisma.user.findUnique({ where: { email: String(email).trim().toLowerCase() } });
-    if (!user) {
+    if (!user || !user.passwordHash) {
       return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
     }
     const ok = await bcrypt.compare(String(password), user.passwordHash);

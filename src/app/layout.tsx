@@ -7,6 +7,7 @@ import {
 } from 'next/font/google';
 import './globals.css';
 import { LocaleThemeProvider } from '@/i18n/LocaleProvider';
+import { QawamClerkProvider } from '@/components/auth/QawamClerkProvider';
 import { BRAND_CONFIG } from '@/config/brand';
 
 const ibmSans = IBM_Plex_Sans({
@@ -70,7 +71,11 @@ export default function RootLayout({
       className={`${ibmSans.variable} ${ibmArabic.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
       <body className="font-sans antialiased min-h-screen bg-canvas text-ink-primary">
-        <LocaleThemeProvider>{children}</LocaleThemeProvider>
+        <LocaleThemeProvider>
+          <QawamClerkProvider publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}>
+            {children}
+          </QawamClerkProvider>
+        </LocaleThemeProvider>
       </body>
     </html>
   );

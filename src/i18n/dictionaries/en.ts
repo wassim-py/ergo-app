@@ -27,7 +27,9 @@ export const en = {
     language: 'العربية',
     demoRoleSwitcher: 'Workspace Role',
     signIn: 'Sign In',
+    signUp: 'Create Account',
     signOut: 'Sign Out',
+    account: 'Account',
     printPdf: 'Print / Save PDF',
     close: 'Close',
     back: 'Back',
@@ -292,6 +294,26 @@ export const en = {
     factoryName: 'Manufacturer Name',
     certIssued: 'Certificate Issued',
     verifyUrl: 'Public Verification Link',
+  },
+  auth: {
+    heroHeadline: 'Precision ergonomics for every growing body.',
+    heroSubcopy:
+      'Sign in to manage anthropometric cohorts, 3D parametric furniture, layered AutoCAD DXF drawings, and Wilaya compliance analytics.',
+    signInHeading: 'Sign in to Qawam',
+    signInSubtitle: 'Access your ergonomic engineering, directorate, or manufacturing workspace.',
+    signUpHeading: 'Create your Qawam account',
+    signUpSubtitle: 'Join your engineering lab, education directorate, or furniture manufacturing plant.',
+    backToWorkspace: 'Back to Qawam',
+    switchToSignUp: 'New to Qawam? Create an account',
+    switchToSignIn: 'Already have an account? Sign in',
+    signedInTitle: 'You are signed in',
+    signedInSubtitle: 'Your Clerk session is active and synced with your Qawam workspace.',
+    continueToWorkspace: 'Open Workspace',
+    configPendingTitle: 'Clerk keys not yet synced',
+    configPendingBody:
+      'Run Clerk CLI login and pull development keys for your Qawam application to activate live Clerk authentication.',
+    diagramCaption: 'ISO 5970 · EN 1729-1/2 · 1:1 mm Parametric Datum',
+    stakeholdersLabel: 'Built for three connected workspaces',
   },
 } as const;
 
