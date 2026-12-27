@@ -1,46 +1,23 @@
 import type { Metadata } from 'next';
-import {
-  IBM_Plex_Sans,
-  IBM_Plex_Sans_Arabic,
-  Space_Grotesk,
-  JetBrains_Mono,
-} from 'next/font/google';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-sans/700.css';
+import '@fontsource/ibm-plex-sans-arabic/400.css';
+import '@fontsource/ibm-plex-sans-arabic/500.css';
+import '@fontsource/ibm-plex-sans-arabic/600.css';
+import '@fontsource/ibm-plex-sans-arabic/700.css';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/600.css';
+import '@fontsource/space-grotesk/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
+import '@fontsource/jetbrains-mono/700.css';
 import './globals.css';
 import { LocaleThemeProvider } from '@/i18n/LocaleProvider';
 import { QawamClerkProvider } from '@/components/auth/QawamClerkProvider';
 import { BRAND_CONFIG } from '@/config/brand';
-
-const ibmSans = IBM_Plex_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-ibm-sans',
-  display: 'swap',
-  adjustFontFallback: false,
-});
-
-const ibmArabic = IBM_Plex_Sans_Arabic({
-  subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-ibm-arabic',
-  display: 'swap',
-  adjustFontFallback: false,
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-display',
-  display: 'swap',
-  adjustFontFallback: false,
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-jetbrains-mono',
-  display: 'swap',
-  adjustFontFallback: false,
-});
 
 export const metadata: Metadata = {
   title: `${BRAND_CONFIG.name.en} (${BRAND_CONFIG.name.ar}) — ${BRAND_CONFIG.tagline.en}`,
@@ -63,13 +40,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      dir="ltr"
-      data-theme="light"
-      suppressHydrationWarning
-      className={`${ibmSans.variable} ${ibmArabic.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
-    >
+    <html lang="en" dir="ltr" data-theme="light" suppressHydrationWarning>
       <body className="font-sans antialiased min-h-screen bg-canvas text-ink-primary">
         <LocaleThemeProvider>
           <QawamClerkProvider publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}>

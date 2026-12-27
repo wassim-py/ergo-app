@@ -3,7 +3,16 @@
 import React, { Suspense, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { SignIn, SignUp, SignedIn, SignedOut, UserButton } from '@clerk/nextjs';
+import {
+  ClerkFailed,
+  ClerkLoaded,
+  ClerkLoading,
+  SignIn,
+  SignUp,
+  SignedIn,
+  SignedOut,
+  UserButton,
+} from '@clerk/nextjs';
 import {
   ArrowLeft,
   ArrowRight,
@@ -371,52 +380,60 @@ export function AuthPortalShell({ mode, authPath }: AuthPortalShellProps) {
             {/* Live Clerk Auth or Local Pre-Key Fallback */}
             {clerkEnabled ? (
               <Suspense fallback={<AuthCardSkeleton />}>
-                <SignedIn>
-                  <div className="rounded-2xl border border-hairline bg-surface p-6 sm:p-7 space-y-5 shadow-[var(--shadow-card)]">
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-ergo-soft text-ergo shrink-0">
-                          <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
-                        </span>
-                        <div>
-                          <div className="font-semibold text-base text-ink-primary">
-                            {t.auth.signedInTitle}
+                <ClerkLoading>
+                  <AuthCardSkeleton />
+                </ClerkLoading>
+                <ClerkFailed>
+                  <LocalFallbackForm mode={mode} />
+                </ClerkFailed>
+                <ClerkLoaded>
+                  <SignedIn>
+                    <div className="rounded-2xl border border-hairline bg-surface p-6 sm:p-7 space-y-5 shadow-[var(--shadow-card)]">
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-ergo-soft text-ergo shrink-0">
+                            <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+                          </span>
+                          <div>
+                            <div className="font-semibold text-base text-ink-primary">
+                              {t.auth.signedInTitle}
+                            </div>
+                            <p className="text-xs text-ink-secondary mt-0.5">
+                              {t.auth.signedInSubtitle}
+                            </p>
                           </div>
-                          <p className="text-xs text-ink-secondary mt-0.5">
-                            {t.auth.signedInSubtitle}
-                          </p>
                         </div>
+                        <UserButton afterSignOutUrl="/login" />
                       </div>
-                      <UserButton afterSignOutUrl="/login" />
+                      <Link
+                        href="/"
+                        className="flex items-center justify-center w-full min-h-[44px] rounded-lg bg-brand hover:bg-brand-hover text-white text-sm font-medium touch-manipulation transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]"
+                      >
+                        {t.auth.continueToWorkspace}
+                      </Link>
                     </div>
-                    <Link
-                      href="/"
-                      className="flex items-center justify-center w-full min-h-[44px] rounded-lg bg-brand hover:bg-brand-hover text-white text-sm font-medium transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]"
-                    >
-                      {t.auth.continueToWorkspace}
-                    </Link>
-                  </div>
-                </SignedIn>
+                  </SignedIn>
 
-                <SignedOut>
-                  {mode === 'sign-in' ? (
-                    <SignIn
-                      path={authPath}
-                      routing="path"
-                      signUpUrl="/sign-up"
-                      fallbackRedirectUrl="/"
-                      appearance={appearance}
-                    />
-                  ) : (
-                    <SignUp
-                      path="/sign-up"
-                      routing="path"
-                      signInUrl="/login"
-                      fallbackRedirectUrl="/"
-                      appearance={appearance}
-                    />
-                  )}
-                </SignedOut>
+                  <SignedOut>
+                    {mode === 'sign-in' ? (
+                      <SignIn
+                        path={authPath}
+                        routing="path"
+                        signUpUrl="/sign-up"
+                        fallbackRedirectUrl="/"
+                        appearance={appearance}
+                      />
+                    ) : (
+                      <SignUp
+                        path="/sign-up"
+                        routing="path"
+                        signInUrl="/login"
+                        fallbackRedirectUrl="/"
+                        appearance={appearance}
+                      />
+                    )}
+                  </SignedOut>
+                </ClerkLoaded>
               </Suspense>
             ) : (
               <LocalFallbackForm mode={mode} />

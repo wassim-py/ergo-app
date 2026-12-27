@@ -5,6 +5,13 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --font-ibm-sans: 'IBM Plex Sans';
+    --font-ibm-arabic: 'IBM Plex Sans Arabic';
+    --font-display: 'Space Grotesk';
+    --font-jetbrains-mono: 'JetBrains Mono';
+  }
+
   html {
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
